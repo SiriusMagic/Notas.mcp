@@ -100,7 +100,6 @@
     <string name="add_reminder">Add a reminder.</string>
     <string name="compressed">Images compressed: %1$d KB less.</string>
     <string name="close">Close</string>
-    <string name="mcp_title">MCP mode</string>
     <string name="mcp_online">Connected to the internet</string>
     <string name="mcp_connecting">Connecting…</string>
     <string name="mcp_offline">Offline</string>
@@ -109,11 +108,7 @@
     <string name="more_section">More</string>
     <string name="add_widget">Add widget</string>
     <string name="feedback">Feedback</string>
-    <string name="privacy">Privacy policy</string>
     <string name="privacy_text">Your notes, tasks, photos and drawings are kept only on this phone and are not backed up to the cloud. Notes has no ads or analytics. Text recognition runs on the phone. Only if you turn on MCP mode can the AI you connect with a token read (and, if you allow it, change) your notes and tasks through the relay; locked notes never leave.</string>
-    <string name="about">About</string>
-    <string name="version">Version %1$s</string>
-    <string name="mcp_settings_hint">Controlled from Arka: turning it on, allowing it locally and creating tokens.</string>
     <string name="mcp_status_off">Off</string>
     <string name="widget_note">Note</string>
     <string name="widget_notes">Notes</string>
@@ -126,12 +121,10 @@
     <string name="widget_note_small_desc">Your newest or pinned note, small</string>
     <string name="widget_list_desc">Your latest notes</string>
     <string name="widget_tasks_desc">Your tasks: tick them or add one</string>
-    <string name="theme">Theme</string>
     <string name="theme_hint">For the whole app. Each note\'s Background stays its own.</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="accent">Accent colour</string>
     <string name="accent_yellow">Yellow</string>
     <string name="accent_orange">Orange</string>
     <string name="accent_pink">Pink</string>

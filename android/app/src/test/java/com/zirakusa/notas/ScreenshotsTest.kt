@@ -3,6 +3,7 @@ package com.zirakusa.notas
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -115,7 +116,12 @@ class ScreenshotsTest {
         state.page = com.zirakusa.notas.ui.Page.SETTINGS
         compose.onNodeWithText("Modo MCP").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/notas-settings.png")
-        compose.onNodeWithText("Lo controla Arka", substring = true).assertExists()
+        // The family's settings from Stone (module familia).
+        listOf("Pantalla inmersiva", "Idioma", "Modo MCP", "Opiniones y sugerencias", "Sobre Notas").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
+        compose.onNodeWithText("Temas y personalización").performScrollTo().performClick()
+        compose.onNodeWithText("Restablecer personalización").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Atrás").performScrollTo().performClick()
+        compose.onNodeWithText("Sobre Notas").performScrollTo().assertExists()
 
         // The home-screen widgets draw the real notes (never the locked one) and the open tasks.
         val note = com.zirakusa.notas.widget.Widgets.views(context, com.zirakusa.notas.widget.NoteWidget::class.java, store).apply(context, null)
@@ -134,11 +140,12 @@ class ScreenshotsTest {
         compose.onNodeWithText("Fidelio").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/notas-light.png")
         state.page = com.zirakusa.notas.ui.Page.SETTINGS
-        compose.onNodeWithText("Color de acento").assertExists()
+        compose.onNodeWithText("Temas y personalización").performScrollTo().performClick()
+        compose.onNodeWithText("Color de acento").performScrollTo().assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/notas-settings-theme.png")
-        compose.onNodeWithText("Oscuro").performClick()
+        compose.onNodeWithText("Oscuro").performScrollTo().performClick()
         assertEquals(com.zirakusa.notas.ui.theme.ThemeMode.DARK, state.themeMode)
-        compose.onNodeWithContentDescription("Verde").performClick()
+        compose.onNodeWithContentDescription("Verde").performScrollTo().performClick()
         assertEquals(com.zirakusa.notas.ui.theme.Accent.VERDE, state.accent)
         onView(isRoot()).captureRoboImage("build/screenshots/notas-settings-dark-green.png")
     }

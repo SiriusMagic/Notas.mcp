@@ -11,6 +11,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.zirakusa.notas.BuildConfig
+import com.zirakusa.notas.R
+import com.zirakusa.familia.Familia
+import com.zirakusa.familia.FamiliaApp
+import com.zirakusa.familia.FamiliaColors
+import com.zirakusa.familia.FamiliaHost
 
 /** Ajustes › Tema: follow the phone, always light or always dark. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -45,8 +53,8 @@ object NotesColors {
     val Chip get() = palette.chip
     val Text get() = palette.text
     val Muted get() = palette.muted
-    val Accent: Color get() = chosen.color
-    val OnAccent: Color get() = chosen.ink
+    val Accent: Color get() = Familia.accent(chosen.color)
+    val OnAccent: Color get() = Familia.onAccent(chosen.color, chosen.ink)
     val Danger = Color(0xFFFF6B6B)
     val isLight get() = palette.light
 
@@ -59,6 +67,7 @@ object NotesColors {
 }
 
 @Composable fun NotesTheme(mode: ThemeMode = ThemeMode.DARK, accent: Accent = Accent.AMARILLO, content: @Composable () -> Unit) {
+    Familia.loadOnce(LocalContext.current)
     val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
     NotesColors.use(dark, accent)
     val c = NotesColors
@@ -66,5 +75,14 @@ object NotesColors {
         surfaceContainer = c.Raised, surfaceContainerHigh = c.Raised, onBackground = c.Text, onSurface = c.Text, onSurfaceVariant = c.Muted, error = c.Danger)
     else lightColorScheme(primary = c.Accent, onPrimary = c.OnAccent, background = c.Background, surface = c.Raised,
         surfaceContainer = c.Raised, surfaceContainerHigh = c.Raised, onBackground = c.Text, onSurface = c.Text, onSurfaceVariant = c.Muted, error = c.Danger)
-    MaterialTheme(scheme) { CompositionLocalProvider(LocalContentColor provides c.Text, content = content) }
+    MaterialTheme(scheme) { CompositionLocalProvider(LocalContentColor provides c.Text) { FamiliaHost(familiaApp(), familiaColors(), content) } }
+}
+
+/** This app for the family's shared settings (module `familia`, from Stone): name, version, repository and privacy. */
+@Composable private fun familiaApp() = FamiliaApp(stringResource(R.string.app_name), BuildConfig.VERSION_NAME, "SiriusMagic/notas.mcp",
+    stringResource(R.string.privacy_text))
+
+/** The app's colours, so the shared pages look like the rest of it. */
+@Composable private fun familiaColors() = NotesColors.let { c ->
+    FamiliaColors(c.Background, c.Card, c.Chip, c.Text, c.Muted, c.Accent, c.OnAccent, c.Accent, c.Danger, c.isLight)
 }

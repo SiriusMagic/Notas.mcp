@@ -31,9 +31,14 @@ import com.zirakusa.notas.ui.NotesState
 import com.zirakusa.notas.ui.Tab
 import com.zirakusa.notas.ui.TasksState
 import com.zirakusa.notas.ui.theme.NotesTheme
+import android.content.Context
+import com.zirakusa.familia.Languages
 
 /** A FragmentActivity so the phone's lock prompt (BiometricPrompt) can be shown for «Bloqueado». */
 class MainActivity : FragmentActivity() {
+    /** Ajustes › Idioma (family module, as in Stone). */
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     private lateinit var state: NotesState
     private lateinit var tasks: TasksState
     private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
