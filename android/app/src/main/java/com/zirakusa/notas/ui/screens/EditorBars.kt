@@ -46,15 +46,15 @@ import com.zirakusa.notas.ui.NotesState
 }
 
 /**
- * The floating bar over the keyboard: ✦ AI, Aa, camera, drawing, checklist, table and dictation while writing;
- * camera, drawing and checklist while reading.
+ * The floating bar over the keyboard: ✦ Generar, Aa, camera, drawing, checklist, table and dictation while writing;
+ * ✦ Generar, camera, drawing and checklist while reading.
  */
 @Composable fun EditorToolbar(e: Editing, platform: EditorPlatform, writing: Boolean, light: Boolean, onPanel: (Panel) -> Unit) =
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
         IconPill(light) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PillIcon(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_generate), light) { onPanel(Panel.AI) }
                 if (writing) {
-                    PillIcon(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_notes), light) { onPanel(Panel.AI) }
                     PillIcon(Icons.Outlined.TextFields, stringResource(R.string.format), light) { onPanel(Panel.FORMAT) }
                 }
                 PillIcon(Icons.Outlined.PhotoCamera, stringResource(R.string.camera), light) { onPanel(Panel.CAMERA) }
@@ -73,7 +73,7 @@ import com.zirakusa.notas.ui.NotesState
     val close = { onPanel(Panel.NONE) }
     when (panel) {
         Panel.NONE -> Unit
-        Panel.AI -> AiPanel(close)
+        Panel.AI -> AiPanel(e, platform.ai, close)
         Panel.FORMAT -> FormatPanel(e, close)
         Panel.CAMERA -> CameraPanel(platform, close)
         Panel.SKIN -> SkinPanel(e.note.color, { state.changeOpen { n -> n.copy(color = it) } }, close)

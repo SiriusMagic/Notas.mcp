@@ -59,8 +59,11 @@ import java.io.File
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val image = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
 
+    val arka = remember { ArkaAi(context) }
+
     return remember(e) {
         object : EditorPlatform {
+            override val ai = arka
             override fun takePhoto() {
                 val file = NoteFiles.newFile(dir, "jpg").also { pending[0] = it }
                 try { camera.launch(NoteFiles.uri(context, file)) } catch (_: ActivityNotFoundException) { toast(R.string.no_camera) }

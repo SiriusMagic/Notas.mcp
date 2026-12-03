@@ -21,6 +21,8 @@
         <!-- 🎤 dictation and the camera, offered by other apps. -->
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+        <!-- ✦ «Generar»: Arka's text provider (Arka or Arka Prueba). -->
+        <provider android:authorities="com.zirakusa.gatewayhub.text;com.zirakusa.gatewayhub.prueba.text" />
     </queries>
 
     <application

@@ -1,3 +1,18 @@
+# Sin publicar
+
+- **Nuevo: ✦ Generar / Regenerar con Arka.** Sobre el texto seleccionado o la nota entera: **Mejorar redacción**,
+  **Hacer técnico**, **Hacer coloquial**, **Organizar**, **Resumir**, **Ampliar**, **Corregir** y **Personalizado**
+  (tus instrucciones). Arka elige cómo escribirlo (sus reglas, el modelo descargado o la API configurada en Arka);
+  Notas no tiene modelos ni proveedores propios.
+- **Vista previa antes de tocar la nota:** **Aceptar y reemplazar**, **Insertar debajo**, **Copiar**, **Regenerar**
+  (otra versión con la misma operación y estilo) o **Cancelar**. Con «Escribiendo…» se puede cancelar en todo momento;
+  nada espera más de 130 s.
+- **Fiel al original:** Arka descarta cualquier respuesta que cambie cantidades, unidades o marcadores, o que añada
+  números. «3 Papas» + «1 papa más» pasa a «4 unidades de papa», pero «1 pavo» y «1 libra de pavo» no se mezclan.
+- **Errores claros:** sin modelo activo («Activa un modelo en Arka»), sin Arka, firma distinta, tiempo agotado o saldo
+  de la API agotado; la nota no cambia.
+- El ✦ también está mientras lees una nota; en la lista explica cómo usarlo.
+
 # Notas 0.9.0
 
 - **Ajustes de Stone, compartidos por toda la familia** (módulo `familia`, el mismo código en todas las apps): Ajustes
