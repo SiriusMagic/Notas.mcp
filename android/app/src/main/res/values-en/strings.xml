@@ -70,6 +70,9 @@
     <string name="no_background">No background</string>
     <string name="ai_notes">AI notes</string>
     <string name="ai_open_note">Open a note (or select part of its text) and tap ✦ to improve, organise, summarise, correct it and more. Arka does the work; the note only changes if you accept.</string>
+    <string name="ai_write_new">Write a new note</string>
+    <string name="ai_write_title">What should I write about?</string>
+    <string name="ai_pick_note">Or use ✦ on one of your notes:</string>
     <string name="ai_generate">Generate / Regenerate</string>
     <string name="ai_on_selection">On the selected text</string>
     <string name="ai_on_note">On the whole note</string>

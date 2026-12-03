@@ -70,6 +70,9 @@
     <string name="no_background">Sin fondo</string>
     <string name="ai_notes">Notas de IA</string>
     <string name="ai_open_note">Abre una nota (o selecciona parte de su texto) y toca ✦ para mejorarla, ordenarla, resumirla, corregirla y más. Arka hace el trabajo; la nota solo cambia si aceptas.</string>
+    <string name="ai_write_new">Escribir una nota nueva</string>
+    <string name="ai_write_title">¿Sobre qué escribo?</string>
+    <string name="ai_pick_note">O usa ✦ en una de tus notas:</string>
     <string name="ai_generate">Generar / Regenerar</string>
     <string name="ai_on_selection">Sobre el texto seleccionado</string>
     <string name="ai_on_note">Sobre toda la nota</string>

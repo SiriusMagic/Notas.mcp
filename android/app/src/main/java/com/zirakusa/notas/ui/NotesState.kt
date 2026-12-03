@@ -109,6 +109,25 @@ class NotesState(
         open(Note(folderId = folder, locked = section == Section.Locked))
     }
 
+    /**
+     * ✦ on the list: the editor opens with «Generar» already open; [AiText.Action.EXPAND] runs at once on a new note
+     * that holds only the person's idea. The editor takes it once ([takeAiOnOpen]).
+     */
+    var aiOnOpen by mutableStateOf<AiOpen?>(null); private set
+    data class AiOpen(val action: com.zirakusa.notas.data.AiText.Action?)
+
+    fun openWithAi(note: Note) { open(note); aiOnOpen = AiOpen(null) }
+
+    /** A new note with [idea] as its text, which Arka writes out at once (the idea stays until «Aceptar»). */
+    fun writeWithAi(idea: String) {
+        val text = idea.trim().takeIf { it.isNotEmpty() } ?: return
+        newNote()
+        editing?.change(Draft("", text))
+        aiOnOpen = AiOpen(com.zirakusa.notas.data.AiText.Action.EXPAND)
+    }
+
+    fun takeAiOnOpen(): AiOpen? = aiOnOpen.also { aiOnOpen = null }
+
     fun open(note: Note) {
         editing = Editing(note, UndoHistory(Draft(note.title, note.body)), if (note.id == 0L) emptyList() else store.attachments(note.id))
     }

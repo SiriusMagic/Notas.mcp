@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.notas.R
@@ -43,6 +45,8 @@ import com.zirakusa.notas.ui.AiClient
 import com.zirakusa.notas.ui.AiState
 import com.zirakusa.notas.ui.AiState.Step
 import com.zirakusa.notas.ui.Editing
+import com.zirakusa.notas.ui.NotesState
+import com.zirakusa.notas.data.NotesRules
 import com.zirakusa.notas.ui.theme.NotesColors
 import kotlinx.coroutines.launch
 
@@ -50,10 +54,11 @@ import kotlinx.coroutines.launch
  * ✦ «Generar / Regenerar» over the selection or the whole note: pick what to do, Arka writes, then a preview with
  * «Aceptar y reemplazar», «Insertar debajo», «Copiar», «Regenerar» and «Cancelar». Closing it cancels a pending request.
  */
-@Composable fun AiPanel(e: Editing, client: AiClient, onDone: () -> Unit) {
+@Composable fun AiPanel(e: Editing, client: AiClient, onDone: () -> Unit, start: Action? = null) {
     val scope = rememberCoroutineScope()
     val ai = remember(client) { AiState(client, scope) }
     DisposableEffect(ai) { onDispose { ai.cancel() } }
+    LaunchedEffect(ai) { start?.let { ai.start(e, it) } }
     var custom by remember { mutableStateOf(false) }
     BottomPanel(onDone) {
         Text(stringResource(R.string.ai_generate), fontSize = 20.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -90,10 +95,30 @@ import kotlinx.coroutines.launch
     })
 }
 
-/** ✦ on the list: «Generar» works inside a note, on its text or a selection. */
-@Composable fun AiHint(onDone: () -> Unit) = BottomPanel(onDone) {
-    Text(stringResource(R.string.ai_notes), fontSize = 20.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-    Text(stringResource(R.string.ai_open_note), color = NotesColors.Muted, fontSize = 16.sp)
+/**
+ * ✦ on the list: «Escribir una nota nueva» (Arka writes out the idea in a new note, shown as a preview) or one of the
+ * latest notes, which opens with «Generar» ready. Locked notes and the trash are never offered.
+ */
+@Composable fun AiStart(state: NotesState, onDone: () -> Unit) {
+    var idea by remember { mutableStateOf(false) }
+    BottomPanel(onDone) {
+        Text(stringResource(R.string.ai_notes), fontSize = 20.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Chip(stringResource(R.string.ai_write_new), accent = true) { idea = true }
+        val notes = state.visible.filter { !it.locked && it.deletedAt == null }.take(5)
+        if (notes.isNotEmpty()) {
+            Text(stringResource(R.string.ai_pick_note), color = NotesColors.Muted, fontSize = 15.sp)
+            notes.forEach { n ->
+                Text(NotesRules.displayTitle(n), Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(NotesColors.Chip)
+                    .clickable { onDone(); state.openWithAi(n) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                    fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Text(stringResource(R.string.ai_open_note), color = NotesColors.Muted, fontSize = 14.sp)
+    }
+    if (idea) InputDialog(stringResource(R.string.ai_write_title), "", AiText.MAX_INSTRUCTIONS, { idea = false }, { text ->
+        idea = false
+        if (text.isNotBlank()) { onDone(); state.writeWithAi(text) }
+    })
 }
 
 @Composable private fun Preview(step: Step.Preview, ai: AiState, e: Editing, onDone: () -> Unit) {

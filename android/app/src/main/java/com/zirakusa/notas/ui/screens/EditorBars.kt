@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zirakusa.notas.R
+import com.zirakusa.notas.data.AiText
 import com.zirakusa.notas.data.TextEdits
 import com.zirakusa.notas.ui.EditorPlatform
 import com.zirakusa.notas.ui.Editing
@@ -69,11 +70,12 @@ import com.zirakusa.notas.ui.NotesState
     }
 
 /** Whichever panel is open over the note. */
-@Composable fun Panels(panel: Panel, state: NotesState, e: Editing, platform: EditorPlatform, now: Long, onPanel: (Panel) -> Unit) {
+@Composable fun Panels(panel: Panel, state: NotesState, e: Editing, platform: EditorPlatform, now: Long, aiAction: AiText.Action? = null,
+    onPanel: (Panel) -> Unit) {
     val close = { onPanel(Panel.NONE) }
     when (panel) {
         Panel.NONE -> Unit
-        Panel.AI -> AiPanel(e, platform.ai, close)
+        Panel.AI -> AiPanel(e, platform.ai, close, aiAction)
         Panel.FORMAT -> FormatPanel(e, close)
         Panel.CAMERA -> CameraPanel(platform, close)
         Panel.SKIN -> SkinPanel(e.note.color, { state.changeOpen { n -> n.copy(color = it) } }, close)
