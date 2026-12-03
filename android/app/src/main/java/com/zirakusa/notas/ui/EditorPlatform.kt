@@ -14,4 +14,6 @@ interface EditorPlatform {
     fun saveDrawing(bitmap: Bitmap) = Unit
     /** Before the first reminder: asks to show notifications (Android 13+). */
     fun allowNotifications() = Unit
+    /** ✦ «Generar»: Arka, by IPC (nothing in tests). */
+    val ai: AiClient get() = AiClient.Missing
 }

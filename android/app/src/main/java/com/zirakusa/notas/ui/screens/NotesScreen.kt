@@ -78,7 +78,7 @@ private val layouts = listOf(
         if (state.selecting) SelectionBar(state, Modifier.align(Alignment.BottomCenter))
         else BottomBar(state, Modifier.align(Alignment.BottomCenter), { ai = true }) { if (state.tab == Tab.TASKS) tasks.startNew() else state.newNote() }
         TaskDialog(tasks, allowNotifications)
-        if (ai) AiPanel { ai = false }
+        if (ai) AiHint { ai = false }
     }
 }
 

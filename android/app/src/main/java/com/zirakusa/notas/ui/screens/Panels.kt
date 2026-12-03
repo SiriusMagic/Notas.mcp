@@ -100,9 +100,3 @@ import com.zirakusa.notas.ui.theme.skin
         }
     }
 }
-
-/** ✦ «Notas de IA»: what it will do, once the AI connects through Modo MCP. */
-@Composable fun AiPanel(onDone: () -> Unit) = BottomPanel(onDone) {
-    Text(stringResource(R.string.ai_notes), fontSize = 20.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-    Text(stringResource(R.string.ai_soon), color = NotesColors.Muted, fontSize = 16.sp)
-}
