@@ -63,7 +63,8 @@ private fun stamp(millis: Long, pattern: String) = Instant.ofEpochMilli(millis).
  * with date, title, formatted text, photos and drawings. A note in the trash is only read.
  */
 @Composable fun EditorScreen(state: NotesState, e: Editing, platform: EditorPlatform, now: Long) {
-    var panel by remember { mutableStateOf(Panel.NONE) }
+    val ai = remember(e) { state.takeAiOnOpen() }
+    var panel by remember { mutableStateOf(if (ai != null) Panel.AI else Panel.NONE) }
     var viewing by remember { mutableStateOf<Attachment?>(null) }
     val focus = LocalFocusManager.current
     val skin = Skins.of(e.note.color)
@@ -92,7 +93,7 @@ private fun stamp(millis: Long, pattern: String) = Instant.ofEpochMilli(millis).
             }
             if (!e.readOnly) EditorToolbar(e, platform, writing = e.writing, light = skin.light) { panel = it }
         }
-        Panels(panel, state, e, platform, now) { panel = it }
+        Panels(panel, state, e, platform, now, ai?.action) { panel = it }
         viewing?.let { a -> AttachmentViewer(a, state.attachmentDir, !e.readOnly, { state.detach(a); viewing = null }) { viewing = null } }
     }
 }

@@ -1,5 +1,7 @@
 # Sin publicar
 
+- **✦ en la lista ya funciona:** «Escribir una nota nueva» (dices la idea, Arka la desarrolla y la ves antes de aceptar)
+  o eliges una de tus últimas notas, que se abre con «Generar» listo. Las bloqueadas y la papelera no aparecen.
 - **Nuevo: ✦ Generar / Regenerar con Arka.** Sobre el texto seleccionado o la nota entera: **Mejorar redacción**,
   **Hacer técnico**, **Hacer coloquial**, **Organizar**, **Resumir**, **Ampliar**, **Corregir** y **Personalizado**
   (tus instrucciones). Arka elige cómo escribirlo (sus reglas, el modelo descargado o la API configurada en Arka);
