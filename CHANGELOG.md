@@ -1,4 +1,4 @@
-# Sin publicar
+# Notas 0.10.0
 
 - **✦ en la lista ya funciona:** «Escribir una nota nueva» (dices la idea, Arka la desarrolla y la ves antes de aceptar)
   o eliges una de tus últimas notas, que se abre con «Generar» listo. Las bloqueadas y la papelera no aparecen.
@@ -14,6 +14,11 @@
 - **Errores claros:** sin modelo activo («Activa un modelo en Arka»), sin Arka, firma distinta, tiempo agotado o saldo
   de la API agotado; la nota no cambia.
 - El ✦ también está mientras lees una nota; en la lista explica cómo usarlo.
+- **Historial de accesos del Modo MCP:** cada petición que llega por el enlace público, o desde otra app del
+  teléfono, queda anotada: cuándo, desde qué dirección, la respuesta (401 token equivocado, 429 demasiadas…) y qué
+  herramienta se pidió; nunca el token ni los argumentos. Las últimas 200, solo en el teléfono y fuera de copias.
+  Solo Arka (misma firma) lo lee y lo muestra en MCP › Puertos, con aviso si alguien insiste. Esta app no abre
+  ningún puerto: solo el hub, con su token, llega a ella por el relay.
 
 # Notas 0.9.0
 
