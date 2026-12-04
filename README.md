@@ -11,13 +11,13 @@ ChatGPT…) pueda **leer y escribir tus notas y tareas** por MCP, igual que Ston
 - Carpetas propias, «Bloqueado» (con el bloqueo del teléfono) y «Recientemente eliminados» (30 días).
 - Selección múltiple: fijar, bloquear, mover y eliminar.
 - Tareas: añadir, marcar hechas, editar, eliminar y recordatorios.
-- **Modo MCP** (Ajustes): tu IA busca, lee y (si le das permiso) escribe tus notas y tareas con herramientas
-  `notes_*` y `tasks_*`; las bloqueadas nunca salen. Mismo relay y Gateway Hub que Stone, Luma y Calculadora.
+- **Conexión IPC con Gateway Hub** (Ajustes): tu IA busca, lee y (si le das permiso) escribe tus notas y tareas con herramientas
+  `notes_*` y `tasks_*`; las bloqueadas nunca salen. Mismo canal IPC con Gateway Hub que Stone, Luma y Calculadora.
 - Widgets: Nota (4×2, 2×2), Notas (4×2) y Tareas (2×3).
 - Tema global (Sistema, Claro, Oscuro y color de acento), aparte del fondo de cada nota.
-- Internet solo para el Modo MCP (apagado de fábrica); sin anuncios ni copias en la nube.
+- Sin permiso de internet, anuncios ni copias en la nube.
 
-APK: [`android/Notas-0.6.0.apk`](android/Notas-0.6.0.apk) (`com.zirakusa.notas`, firmado como Stone y Gateway Hub).
+APK: [`android/Notas-0.11.0.apk`](android/Notas-0.11.0.apk) (`com.zirakusa.notas`, firmado como Stone y Gateway Hub).
 
 ## Compilar y probar
 

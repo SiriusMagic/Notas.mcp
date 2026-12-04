@@ -1,6 +1,7 @@
 package com.zirakusa.notas.ui.screens
 
 import com.zirakusa.notas.IconCard
+import com.zirakusa.familia.hub.HubIpc
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,8 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.notas.R
-import com.zirakusa.notas.mcp.McpMode
-import com.zirakusa.notas.mcp.RelayLink
 import com.zirakusa.notas.ui.theme.Accent
 import com.zirakusa.notas.ui.theme.NotesColors
 import com.zirakusa.notas.ui.theme.ThemeMode
@@ -64,13 +63,8 @@ import com.zirakusa.familia.ui.AccentChoices
             RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = onBack)
             Text(stringResource(R.string.settings), Modifier.padding(start = 16.dp), fontSize = 26.sp)
         }
-        val status = when {
-            !McpMode.remote -> stringResource(R.string.mcp_status_off)
-            McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
-            McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
-            else -> stringResource(R.string.mcp_offline)
-        }
-        FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, status, onMcp))
+        val status = stringResource(if (HubIpc.enabled) com.zirakusa.familia.R.string.familia_hub_status_on else R.string.mcp_status_off)
+        FamiliaSettingsRows({ page = it }, FamiliaMcp(HubIpc.enabled, status, ipc = true) { page = FamiliaPage.HUB })
     }
 }
 

@@ -132,9 +132,6 @@
     <string name="add_reminder">Añadir un recordatorio.</string>
     <string name="compressed">Imágenes comprimidas: %1$d KB menos.</string>
     <string name="close">Cerrar</string>
-    <string name="mcp_online">Conectado a internet</string>
-    <string name="mcp_connecting">Conectando…</string>
-    <string name="mcp_offline">Sin conexión</string>
     <string name="hub_link_permission">Vincular con Gateway Hub</string>
     <string name="settings">Ajustes</string>
     <string name="more_section">Más</string>

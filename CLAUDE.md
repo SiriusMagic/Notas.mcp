@@ -5,9 +5,9 @@
   Nunca desactives ni saltes una prueba. Lint sin avisos nuevos.
 - Cada versión: sube `versionCode` y `versionName`, copia el APK a `android/Notas-<versión>.apk` (borra el anterior)
   y anótalo en `CHANGELOG.md`.
-- Privacidad: las notas viven solo en el teléfono (`notas.db`, fuera de copias). Nada sale salvo por el Modo MCP que el
-  usuario active o por ✦ «Generar» (solo el texto elegido, a Arka por IPC con firma, tras un toque); internet es solo
-  para el Modo MCP. Las notas bloqueadas y la papelera nunca salen por MCP. Notas no tiene modelos, proveedores ni claves.
+- Privacidad: las notas viven solo en el teléfono (`notas.db`, fuera de copias). Nada sale salvo a Arka por IPC firmado
+  (`familia` › hub, con el interruptor que la persona enciende) o por ✦ «Generar» (solo el texto elegido, tras un toque);
+  sin permiso de internet (también se quita el que añade ML Kit). Las notas bloqueadas y la papelera nunca salen por MCP. Notas no tiene modelos, proveedores ni claves.
 - Cada herramienta MCP nueva lleva su prueba en `McpTest`: lista de herramientas, llamada correcta, argumentos malos y
   «no encontrado».
 - Prohibido: SQL concatenado (siempre `?`), `eval` o motores de scripts.
