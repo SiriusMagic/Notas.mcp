@@ -6,18 +6,18 @@ Carpeta = package (`android/app/src/main/java/com/zirakusa/notas/`):
 |---|---|
 | `data/` | `Note`, `Folder`, `Task`, `Attachment`, `Section` y `Layout` (modelos); `TextEdits` (herramientas de texto puras: títulos, marcas, listas, casillas, tablas, Enter que sigue la lista; con pruebas); `NotesRules` (reglas puras: qué muestra cada carpeta, búsqueda sin acentos, título por la primera línea, fechas, papelera de 30 días; con pruebas); `NoteStore`/`SqlNoteStore` (SQLite local `notas.db` versión 2 con `onUpgrade` probado, siempre con parámetros; fotos y dibujos en `files/attachments`). |
 | `ui/` | `NotesState` (único dueño del estado de notas: carpeta, búsqueda, vista, selección, editor, bloqueo), `TasksState` (tareas), `Editing` (la nota abierta: texto con cursor, leer/escribir, adjuntos), `NoteFormat` (muestra las marcas como formato sin mover el cursor), `EditorPlatform` (lo que el editor pide al teléfono), `UndoHistory` (deshacer/rehacer por palabras) y `NotesApp` (cajón, lista o editor, diálogos). |
-| `ui/screens/` | `NotesScreen` (barra de arriba, título grande, barra de búsqueda), `NoteList` (lista, tarjeta, cuadrícula), `SelectionBar` (fijar, bloquear, mover, eliminar), `FolderDrawer`, `EditorScreen`, `TasksScreen`, `InputDialog` y `Chrome` (botones redondos, píldoras). Editor: `EditorScreen`, `EditorBars` (barras y paneles), `FormatPanel` (Aa), `Panels` (cámara, fondo, IA), `NoteMenu` (⋮), `DrawingPanel`, `Attachments` y `ReminderPicker`. También `SettingsScreen` (Ajustes) (Modo MCP) y `WidgetsScreen` («Añadir widget»). Solo pintan y avisan. |
+| `ui/screens/` | `NotesScreen` (barra de arriba, título grande, barra de búsqueda), `NoteList` (lista, tarjeta, cuadrícula), `SelectionBar` (fijar, bloquear, mover, eliminar), `FolderDrawer`, `EditorScreen`, `TasksScreen`, `InputDialog` y `Chrome` (botones redondos, píldoras). Editor: `EditorScreen`, `EditorBars` (barras y paneles), `FormatPanel` (Aa), `Panels` (cámara, fondo, IA), `NoteMenu` (⋮), `DrawingPanel`, `Attachments` y `ReminderPicker`. También `SettingsScreen` (Ajustes, con «Conexión IPC con Gateway Hub») y `WidgetsScreen` («Añadir widget»). Solo pintan y avisan. |
 | `ui/theme/` | `Theme` (tema global: `ThemeMode` Sistema/Claro/Oscuro, `Accent` y `NotesColors`, que todas las pantallas leen) y `Skins` (el «Fondo» de cada nota; el 0 sigue el tema). |
 | `Platform.kt` | Cámara, galería, reconocimiento de texto, dictado, compartir y acceso directo (implementa `EditorPlatform`). |
 | `NoteFiles.kt` | Fotos al derecho y a 2048 px, dibujos en PNG, comprimir, y ML Kit para leer texto (en el teléfono). |
 | `Reminders.kt` | `AlarmReminders` (una alarma por nota o tarea), `ReminderReceiver` (notificación) y `BootReceiver` (las repone al reiniciar). |
-| `mcp/` | Modo MCP, controlado por Arka (`HubLink`: `link`, `connect`, `disconnect`, `status`, `tool`): `Tokens` (el de Arka, cifrados con `SecretBox`), `NotesTools` (las herramientas `notes_*` y `tasks_*`; nunca ven notas bloqueadas ni la papelera), `McpHandler` (JSON-RPC, tokens, límites), `RelayLink` (relay de Stone), `McpMode` (estado e interruptores; `StoreData` avisa de cada cambio) y `HubLink` (enlace para Gateway Hub con firma). |
+| `mcp/` | Herramientas para Arka por IPC firmado (`HubLinkProvider` sobre `familia` › hub, `FAMILIA.md` §3; `McpMode` las responde): `Tokens` (el de Arka, cifrados con), `NotesTools` (las herramientas `notes_*` y `tasks_*`; nunca ven notas bloqueadas ni la papelera), `McpHandler` (JSON-RPC, tokens, límites), `McpMode` (estado e interruptores; `StoreData` avisa de cada cambio) y `HubLinkProvider` (enlace para Gateway Hub con firma). |
 | `widget/` | `Widgets`: Nota 4×2 y 2×2, Notas 4×2 y Tareas 2×3 (RemoteViews; se redibujan con cada cambio). |
 | `LockGate.kt` | Pide el bloqueo del teléfono (BiometricPrompt) antes de abrir «Bloqueado», como la Bóveda de Luma. |
 | `Inbox.kt` | `InboxProvider` («add_note»): una app de la familia (los conteos de Lucía, en Gateway Hub) deja una nota **nueva** en la carpeta que diga (`data/Inbox`, puro, con prueba). Solo añade, nunca lee, cambia ni borra; solo apps con la misma firma (permiso `ACT` y comprobación de firma). |
 | `ArkaAi.kt` | ✦ «Generar / Regenerar»: el cliente de Arka (`FAMILIA.md` §12). Manda la petición a `<Arka>.text` (`transform_text`, permiso `ACT` + firma) en su propio hilo, nunca en el de la pantalla; `cancel` avisa a Arka. Sin modelos, proveedores ni claves en Notas. Las reglas puras (petición, respuesta, selección o nota entera, reemplazar, insertar debajo, idioma, registro sin texto) están en `data/AiText`; el estado (elegir → escribiendo con «Cancelar» → vista previa) en `ui/AiState` y la pantalla en `ui/screens/AiPanel`. La nota solo cambia con «Aceptar y reemplazar» o «Insertar debajo» (un paso de deshacer). |
 | `Summary.kt` | `SummaryLines` (pura, con prueba) y `SummaryProvider`: la tarjeta de Notas en «Hoy» de Inicio (tareas pendientes y últimas notas; nunca bloqueadas ni papelera), solo para apps con la misma firma. |
-| `MainActivity.kt` | Crea el almacén y el estado, arranca el Modo MCP, abre notas desde accesos directos, recordatorios y widgets; al salir guarda la nota abierta y vuelve a bloquear. |
+| `MainActivity.kt` | Crea el almacén y el estado, prepara las herramientas para Arka (`McpMode`), abre notas desde accesos directos, recordatorios y widgets; al salir guarda la nota abierta y vuelve a bloquear. |
 
 Reglas:
 - Texto visible en `res/values/strings.xml` (español) y `values-en`.
@@ -29,11 +29,11 @@ Reglas:
 - Cada cambio de tablas sube la versión de `notas.db` y añade su paso en `onUpgrade` con prueba (`MigrationTest`).
 - Las notas son texto con marcas sencillas (`# `, `**`, `☐ `, `| |`…): así se buscan, se comparten y una IA las lee tal
   cual. El formato solo se dibuja (`NoteFormat`).
-- Internet solo lo usa el Modo MCP (apagado de fábrica), hacia el relay. ML Kit no envía estadísticas (backend «cct» quitado).
+- Sin permiso de internet (se quita también el que añade ML Kit); las herramientas llegan a Arka por IPC. ML Kit no envía estadísticas (backend «cct» quitado).
 
 ## Ajustes compartidos (módulo `familia/`)
 `android/familia` trae los Ajustes que toda la familia copia de Stone: Temas y personalización (`LookPage`: vista previa,
-tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Modo MCP, Opiniones y sugerencias (con
+tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias (con
 «Agitar para reportar» y captura) y «Sobre Notas». El tema de la app lo envuelve con `FamiliaHost` y le pasa sus colores;
 Ajustes pinta `FamiliaSettingsRows` y abre `FamiliaPageScreen`. **No se edita aquí**: el original vive en Inicio
 (`laucher-mcp/android/familia`) y se copia con `python3 tools/sync_familia.py`. Sus pruebas corren con

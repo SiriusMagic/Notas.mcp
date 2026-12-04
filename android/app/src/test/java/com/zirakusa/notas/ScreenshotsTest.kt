@@ -114,10 +114,10 @@ class ScreenshotsTest {
         compose.onNodeWithText("2×3").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/notas-widgets.png")
         state.page = com.zirakusa.notas.ui.Page.SETTINGS
-        compose.onNodeWithText("Modo MCP").assertExists()
+        compose.onNodeWithText("Conexión IPC con Gateway Hub").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/notas-settings.png")
         // The family's settings from Stone (module familia).
-        listOf("Pantalla inmersiva", "Idioma", "Modo MCP", "Opiniones y sugerencias", "Sobre Notas").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
+        listOf("Pantalla inmersiva", "Idioma", "Conexión IPC con Gateway Hub", "Opiniones y sugerencias", "Sobre Notas").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
         compose.onNodeWithText("Temas y personalización").performScrollTo().performClick()
         compose.onNodeWithText("Restablecer personalización").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Atrás").performScrollTo().performClick()
