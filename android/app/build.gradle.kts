@@ -52,7 +52,6 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     // «Bloqueado» asks for the phone's lock, like Luma's vault.
     implementation("androidx.biometric:biometric:1.1.0")
     // Same coroutines as Stone, Luma and Calculadora (the drawer opens with them).
