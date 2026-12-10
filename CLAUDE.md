@@ -11,5 +11,5 @@
 - Cada herramienta MCP nueva lleva su prueba en `McpTest`: lista de herramientas, llamada correcta, argumentos malos y
   «no encontrado».
 - Prohibido: SQL concatenado (siempre `?`), `eval` o motores de scripts.
-- Firma: la de depuración del entorno, igual que Stone, Luma, Calculadora y Gateway Hub.
+- Firma: la de depuración del entorno, igual que el resto de la familia.
 - Cada función nueva llega con **su herramienta MCP y su intención en Arka** (o el motivo de no tenerla), y se anota en el mapa: `laucher-mcp/MCP-MAPA.md` (`FAMILIA.md` §13; `python3 tools/mcp_map.py`).
