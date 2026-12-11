@@ -3,7 +3,7 @@
 Bloc de notas Android con el aspecto de las notas del teléfono. La meta del proyecto es que una IA (Claude,
 ChatGPT…) pueda **leer y escribir tus notas y tareas** por MCP, igual que Stone, Luma y Calculadora.
 
-## Estado (0.5.0)
+## Estado (0.11.0)
 
 - Notas con título y texto, deshacer/rehacer, vistas de lista, tarjeta y cuadrícula, y búsqueda.
 - Editor con formato (H1–H4, negrita, cursiva, subrayado, tachado, listas, casillas, tablas), fotos, reconocimiento de
