@@ -44,6 +44,15 @@ class NotesRulesTest {
         assertFalse(NotesRules.isEmpty("", "x"))
     }
 
+    /** «Nueva carpeta»: said under the box when the name is empty or already used (case and accents ignored). */
+    @Test fun folderNames() {
+        val existing = listOf("Trabajo", "Café")
+        assertEquals(NotesRules.FolderName.EMPTY, NotesRules.folderName("   ", existing))
+        assertEquals(NotesRules.FolderName.REPEATED, NotesRules.folderName(" trabajo ", existing))
+        assertEquals(NotesRules.FolderName.REPEATED, NotesRules.folderName("CAFE", existing))
+        assertEquals(null, NotesRules.folderName("Casa", existing))
+    }
+
     @Test fun trashKeepsThirtyDays() {
         val n = Note(deletedAt = 0)
         assertFalse(NotesRules.expired(n, 29 * day))

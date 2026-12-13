@@ -66,6 +66,15 @@ object NotesRules {
         return date.format(DateTimeFormatter.ofPattern(pattern))
     }
 
+    /** Why a new folder can't be called [typed], said under the box: empty, or the same as one of [existing] (case and accents ignored). */
+    enum class FolderName { EMPTY, REPEATED }
+
+    fun folderName(typed: String, existing: List<String>): FolderName? {
+        val name = typed.trim()
+        if (name.isEmpty()) return FolderName.EMPTY
+        return FolderName.REPEATED.takeIf { existing.any { fold(it.trim()) == fold(name) } }
+    }
+
     /** Lower case and without accents, so «cafe» finds «Café» and «guayaquil» finds «Guayaquil». */
     fun fold(text: String): String =
         Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")

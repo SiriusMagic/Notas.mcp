@@ -5,9 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zirakusa.familia.ui.FamiliaSkeleton
 import com.zirakusa.notas.R
 import com.zirakusa.notas.data.AiText
 import com.zirakusa.notas.data.AiText.Action
@@ -74,6 +77,10 @@ import kotlinx.coroutines.launch
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     CircularProgressIndicator(Modifier.size(28.dp), color = NotesColors.Accent, strokeWidth = 3.dp)
                     Text(stringResource(R.string.ai_working, stringResource(label(step.action))), fontSize = 16.sp)
+                }
+                // The shape of the text that is coming, while Arka writes it.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1f, .92f, .6f).forEach { FamiliaSkeleton(Modifier.fillMaxWidth(it).height(14.dp)) }
                 }
                 Chip(stringResource(R.string.cancel), onClick = ai::cancel)
             }

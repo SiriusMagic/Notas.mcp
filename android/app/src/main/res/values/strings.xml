@@ -172,4 +172,12 @@
     <string name="icon_notepad">Libreta</string>
     <string name="icon_hint">Cambia el icono de la pantalla de inicio. Algunos lanzadores tardan unos segundos en mostrarlo.</string>
     <string name="mcp_no_arka">Instala Arka para activar el Modo MCP.</string>
+    <!-- Estados y errores: pantallas vacías y error junto al campo. -->
+    <string name="notes_empty_text">Escribe una idea, una lista o una tabla; se guarda sola en el teléfono.</string>
+    <string name="results_empty_text">Prueba con otras palabras; se busca sin importar tildes ni mayúsculas.</string>
+    <string name="clear_search">Borrar búsqueda</string>
+    <string name="trash_none_title">Nada eliminado</string>
+    <string name="tasks_empty_text">Anota lo que tienes que hacer; puedes ponerle un recordatorio.</string>
+    <string name="folder_name_empty">Escribe un nombre para la carpeta.</string>
+    <string name="folder_name_repeated">Ya tienes una carpeta con ese nombre.</string>
 </resources>

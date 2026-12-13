@@ -49,6 +49,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.SearchOff
+import com.zirakusa.familia.ui.FamiliaEmptyState
 import com.zirakusa.notas.R
 import com.zirakusa.notas.data.Layout
 import com.zirakusa.notas.data.Note
@@ -73,7 +77,7 @@ private val layouts = listOf(
             if (state.selecting) SelectionTop(state) else TopRow(state, onDrawer)
             val big = if (state.tab == Tab.TASKS) stringResource(R.string.tasks) else title
             Text(big, Modifier.padding(vertical = 16.dp), fontSize = 40.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (state.tab == Tab.TASKS) TasksList(tasks, state.query) else Body(state, date)
+            if (state.tab == Tab.TASKS) TasksList(tasks, state.query) { state.query = "" } else Body(state, date)
         }
         if (state.selecting) SelectionBar(state, Modifier.align(Alignment.BottomCenter))
         else BottomBar(state, Modifier.align(Alignment.BottomCenter), { ai = true }) { if (state.tab == Tab.TASKS) tasks.startNew() else state.newNote() }
@@ -117,13 +121,20 @@ private val layouts = listOf(
         TextButton(state::emptyTrash) { Text(stringResource(R.string.empty_trash), color = NotesColors.Danger) }
     }
     val notes = state.visible
-    if (notes.isEmpty()) Message(stringResource(if (state.query.isBlank()) R.string.no_notes else R.string.no_results))
+    if (notes.isEmpty()) EmptyNotes(state)
     else NoteList(notes, state.layout, PaddingValues(bottom = 120.dp), CardActions(date, state.selected, state.selecting,
         onTap = { if (state.selecting) state.toggleSelect(it) else state.open(it) }, onLongPress = state::toggleSelect))
 }
 
-@Composable private fun Message(text: String) =
-    Box(Modifier.fillMaxWidth().padding(top = 120.dp), contentAlignment = Alignment.Center) { Text(text, color = NotesColors.Muted, fontSize = 17.sp) }
+/** Nothing here: what goes here and what to do (a search that finds nothing, the trash, or a folder with no notes yet). */
+@Composable private fun EmptyNotes(state: NotesState) = when {
+    state.query.isNotBlank() -> FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_results), stringResource(R.string.results_empty_text),
+        Modifier.padding(top = 40.dp), stringResource(R.string.clear_search), onAction = { state.query = "" })
+    state.section == Section.Trash -> FamiliaEmptyState(Icons.Outlined.DeleteOutline, stringResource(R.string.trash_none_title),
+        pluralStringResource(R.plurals.trash_info, NotesRules.TRASH_DAYS.toInt(), NotesRules.TRASH_DAYS.toInt()), Modifier.padding(top = 40.dp))
+    else -> FamiliaEmptyState(Icons.Outlined.EditNote, stringResource(R.string.no_notes), stringResource(R.string.notes_empty_text),
+        Modifier.padding(top = 40.dp), stringResource(R.string.new_note), state::newNote)
+}
 
 @Composable private fun BottomBar(state: NotesState, modifier: Modifier, onAi: () -> Unit, onNew: () -> Unit) =
     Row(modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp),
