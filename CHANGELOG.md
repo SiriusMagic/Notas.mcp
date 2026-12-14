@@ -1,4 +1,4 @@
-## Sin publicar
+# Notas 0.11.1: estados y errores
 
 - **Pantallas vacías que dicen qué hacer:** sin notas (con «Nueva nota»), sin tareas (con «Nueva tarea»), una búsqueda sin resultados (con «Borrar búsqueda») y la papelera vacía, con el diseño común de la familia.
 - **Nueva carpeta:** si el nombre está vacío o ya existe otra carpeta igual, lo dice bajo la caja y «Hecho» espera.

@@ -12,8 +12,8 @@ android {
         applicationId = "com.zirakusa.notas"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.11.0"
+        versionCode = 13
+        versionName = "0.11.1"
         // ML Kit's on-device text recognition is native code: only 64-bit ARM phones (all recent ones), like Luma.
         ndk { abiFilters += "arm64-v8a" }
     }
