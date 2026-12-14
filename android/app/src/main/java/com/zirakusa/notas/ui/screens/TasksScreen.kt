@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,19 +34,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.TaskAlt
+import com.zirakusa.familia.ui.FamiliaEmptyState
 import com.zirakusa.notas.R
 import com.zirakusa.notas.data.Task
 import com.zirakusa.notas.ui.TasksState
 import com.zirakusa.notas.ui.theme.NotesColors
 
 /** «Tareas»: pending first, done ones crossed out below. Tap the circle to tick, tap the text to edit. */
-@Composable fun TasksList(tasks: TasksState, query: String) {
+@Composable fun TasksList(tasks: TasksState, query: String, onClearQuery: () -> Unit = {}) {
     val list = tasks.visible(query)
     if (list.isEmpty()) {
-        Column(Modifier.fillMaxWidth().padding(top = 160.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Outlined.Sell, null, Modifier.size(72.dp), tint = NotesColors.Chip)
-            Text(stringResource(if (query.isBlank()) R.string.no_tasks else R.string.no_results), color = NotesColors.Muted, fontSize = 17.sp)
-        }
+        // What goes here and what to do: «Nueva tarea», or «Borrar búsqueda» when the search found nothing.
+        if (query.isBlank()) FamiliaEmptyState(Icons.Outlined.TaskAlt, stringResource(R.string.no_tasks), stringResource(R.string.tasks_empty_text),
+            Modifier.padding(top = 40.dp), stringResource(R.string.new_task), tasks::startNew)
+        else FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_results), stringResource(R.string.results_empty_text),
+            Modifier.padding(top = 40.dp), stringResource(R.string.clear_search), onClearQuery)
         return
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

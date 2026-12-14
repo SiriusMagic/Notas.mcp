@@ -172,4 +172,12 @@
     <string name="icon_notepad">Notepad</string>
     <string name="icon_hint">Changes the home-screen icon. Some launchers take a few seconds to show it.</string>
     <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
+    <!-- States and errors: empty screens and errors under the field. -->
+    <string name="notes_empty_text">Write an idea, a list or a table; it is saved on the phone by itself.</string>
+    <string name="results_empty_text">Try other words; accents and capitals do not matter.</string>
+    <string name="clear_search">Clear search</string>
+    <string name="trash_none_title">Nothing deleted</string>
+    <string name="tasks_empty_text">Write down what you have to do; you can add a reminder.</string>
+    <string name="folder_name_empty">Type a name for the folder.</string>
+    <string name="folder_name_repeated">You already have a folder with that name.</string>
 </resources>

@@ -77,7 +77,7 @@ class AppActions(
     ) {
         NotesScreen(state, tasks, state.sectionTitle { fixed.getValue(it) }, { NotesRules.shortDate(it.updatedAt, now()) }, allowNotifications) { scope.launch { drawer.open() } }
     }
-    if (naming) NameDialog(onDone = { naming = false; if (it != null) { state.addFolder(it); scope.launch { drawer.close() } } })
+    if (naming) NameDialog(state.folders.map { it.name }, onDone = { naming = false; if (it != null) { state.addFolder(it); scope.launch { drawer.close() } } })
     deleting?.let { id ->
         val name = state.folders.firstOrNull { it.id == id }?.name.orEmpty()
         AlertDialog({ deleting = null },
@@ -87,5 +87,14 @@ class AppActions(
     }
 }
 
-@Composable private fun NameDialog(onDone: (String?) -> Unit) =
-    InputDialog(stringResource(R.string.new_folder), "", 60, { onDone(null) }, { onDone(it) })
+@Composable private fun NameDialog(existing: List<String>, onDone: (String?) -> Unit) {
+    val empty = stringResource(R.string.folder_name_empty)
+    val repeated = stringResource(R.string.folder_name_repeated)
+    InputDialog(stringResource(R.string.new_folder), "", 60, { onDone(null) }, { onDone(it) }, check = { name ->
+        when (NotesRules.folderName(name, existing)) {
+            NotesRules.FolderName.EMPTY -> empty
+            NotesRules.FolderName.REPEATED -> repeated
+            null -> null
+        }
+    })
+}

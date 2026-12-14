@@ -149,4 +149,24 @@ class ScreenshotsTest {
         assertEquals(com.zirakusa.notas.ui.theme.Accent.VERDE, state.accent)
         onView(isRoot()).captureRoboImage("build/screenshots/notas-settings-dark-green.png")
     }
+
+    /** Nothing yet: notes and tasks say what goes there and what to do; «Nueva carpeta» says why «Hecho» waits. */
+    @Test fun emptyStatesAndFolderName() {
+        val store = SqlNoteStore(ApplicationProvider.getApplicationContext())
+        val state = NotesState(store)
+        val tasks = TasksState(store)
+        compose.setContent { NotesTheme { NotesApp(state, tasks) } }
+        compose.onNodeWithText("Sin notas").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/notas-empty.png")
+        compose.onNodeWithText("Nueva nota").performClick()
+        assertEquals(true, state.editing != null)
+        state.closeEditor()
+        compose.onNodeWithText("Tareas").performClick()
+        compose.onNodeWithText("Sin tareas").assertExists()
+        compose.onNodeWithText("Notas").performClick()
+        compose.onNodeWithContentDescription("Carpetas").performClick()
+        compose.onNodeWithText("Nuevo").performClick()
+        compose.onNodeWithText("Hecho").performClick()
+        compose.onNodeWithText("Escribe un nombre para la carpeta.").assertExists()
+    }
 }

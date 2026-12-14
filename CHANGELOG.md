@@ -1,3 +1,10 @@
+## Sin publicar
+
+- **Pantallas vacías que dicen qué hacer:** sin notas (con «Nueva nota»), sin tareas (con «Nueva tarea»), una búsqueda sin resultados (con «Borrar búsqueda») y la papelera vacía, con el diseño común de la familia.
+- **Nueva carpeta:** si el nombre está vacío o ya existe otra carpeta igual, lo dice bajo la caja y «Hecho» espera.
+- **✦ Generar:** mientras Arka escribe se ve la silueta del texto que viene.
+- Sin aviso de «Sin conexión»: Notas no usa internet.
+
 # Notas 0.11.0: conexión IPC con Gateway Hub
 
 - **Sin Modo MCP, relay ni tokens:** las herramientas de Notas solo llegan a **Arka (Gateway Hub)** por IPC nativo de
