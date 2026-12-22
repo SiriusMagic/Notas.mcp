@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import com.zirakusa.notas.data.TextEdits
 
 /**
@@ -106,7 +107,7 @@ class NoteFormat(private val muted: Color, private val accent: Color) : VisualTr
         "*" to SpanStyle(fontStyle = FontStyle.Italic),
     )
 
-    private fun hex(v: String) = runCatching { Color(android.graphics.Color.parseColor(v)) }.getOrNull()
+    private fun hex(v: String) = runCatching { Color(v.toColorInt()) }.getOrNull()
 
     private val tags: List<Pair<Regex, (String) -> SpanStyle?>> = listOf(
         Regex("\\[size=(\\d{1,2})\\]([^\\n]+?)\\[/size\\]") to { v -> v.toIntOrNull()?.takeIf { it in TextEdits.sizes }?.let { SpanStyle(fontSize = it.sp) } },

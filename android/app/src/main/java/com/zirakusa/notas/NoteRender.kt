@@ -22,7 +22,10 @@ import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
 import androidx.core.graphics.withRotation
+import androidx.core.graphics.withScale
+import androidx.core.graphics.withTranslation
 import com.zirakusa.notas.data.Attachment
 import com.zirakusa.notas.data.AudioMath
 import com.zirakusa.notas.data.Blocks
@@ -55,7 +58,7 @@ class NoteRender(
             val left = (indent * 24 * scale).toInt()
             val layout = StaticLayout.Builder.obtain(raw, 0, raw.length, paint, (width - left).coerceAtLeast(1)).setAlignment(align)
                 .setLineSpacing(0f, 1.15f).build()
-            out.add(Piece(layout.height + (6 * scale).toInt()) { c -> c.save(); c.translate(left.toFloat(), 0f); layout.draw(c); c.restore() })
+            out.add(Piece(layout.height + (6 * scale).toInt()) { c -> c.withTranslation(left.toFloat(), 0f) { layout.draw(this) } })
         }
         if (title.isNotBlank()) text(TextEdits.plain(title), 24f, bold = true)
         text(date, 11f, color = Color.GRAY)
@@ -124,16 +127,16 @@ class NoteRender(
 
     private fun drawPage(canvas: Canvas, pieces: List<Piece>, range: IntRange, scale: Float) {
         canvas.drawColor(Color.WHITE)
-        canvas.save(); canvas.scale(scale, scale); canvas.translate(MARGIN.toFloat(), MARGIN.toFloat())
-        range.forEach { i ->
-            val p = pieces[i]
-            val room = (PAGE_H - 2 * MARGIN).toFloat()
-            canvas.save()
-            if (p.height > room) canvas.scale(room / p.height, room / p.height)
-            p.draw(canvas); canvas.restore()
-            canvas.translate(0f, p.height.coerceAtMost(PAGE_H - 2 * MARGIN).toFloat())
+        canvas.withScale(scale, scale) {
+            translate(MARGIN.toFloat(), MARGIN.toFloat())
+            range.forEach { i ->
+                val p = pieces[i]
+                val room = (PAGE_H - 2 * MARGIN).toFloat()
+                val shrink = if (p.height > room) room / p.height else 1f
+                withScale(shrink, shrink) { p.draw(this) }
+                translate(0f, p.height.coerceAtMost(PAGE_H - 2 * MARGIN).toFloat())
+            }
         }
-        canvas.restore()
         mark(canvas, (PAGE_W * scale).toInt(), (PAGE_H * scale).toInt(), scale)
     }
 
@@ -171,9 +174,7 @@ class NoteRender(
         val bmp = createBitmap(width, height)
         val c = Canvas(bmp)
         c.drawColor(Color.WHITE)
-        c.save(); c.translate(pad.toFloat(), pad.toFloat())
-        pieces.forEach { it.draw(c); c.translate(0f, it.height.toFloat()) }
-        c.restore()
+        c.withTranslation(pad.toFloat(), pad.toFloat()) { pieces.forEach { it.draw(this); translate(0f, it.height.toFloat()) } }
         mark(c, width, height, scale / 2)
         return bmp
     }
@@ -194,8 +195,8 @@ object Spans {
         Regex("__(.+?)__") to { _ -> UnderlineSpan() },
         Regex("(?<!\\*)\\*(?=[^\\s*])(.+?)(?<=[^\\s*])\\*(?!\\*)") to { _ -> StyleSpan(Typeface.ITALIC) },
         Regex("\\[size=(\\d{1,2})\\](.+?)\\[/size\\]") to { v -> v.toIntOrNull()?.let { AbsoluteSizeSpan(it * 3 / 4, true) } },
-        Regex("\\[color=(#[0-9A-Fa-f]{6})\\](.+?)\\[/color\\]") to { v -> ForegroundColorSpan(Color.parseColor(v)) },
-        Regex("\\[bg=(#[0-9A-Fa-f]{6})\\](.+?)\\[/bg\\]") to { v -> BackgroundColorSpan(Color.parseColor(v)) },
+        Regex("\\[color=(#[0-9A-Fa-f]{6})\\](.+?)\\[/color\\]") to { v -> ForegroundColorSpan(v.toColorInt()) },
+        Regex("\\[bg=(#[0-9A-Fa-f]{6})\\](.+?)\\[/bg\\]") to { v -> BackgroundColorSpan(v.toColorInt()) },
     )
 
     /** [line] with its marks; the marks are taken away and their style stays. */

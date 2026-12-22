@@ -78,9 +78,13 @@ object NotesColors {
     MaterialTheme(scheme) { CompositionLocalProvider(LocalContentColor provides c.Text) { FamiliaHost(familiaApp(), familiaColors(), content) } }
 }
 
-/** This app for the family's shared settings (module `familia`, from Stone): name, version, repository and privacy. */
+/**
+ * This app for the family's shared settings (module `familia`, from Stone): name, version, repository and privacy.
+ * `mcp = false`: the shared legal pages' «[mcp]» lines speak of the relay and OkHttp, which Notas does not have (it talks
+ * to Arka only over signed IPC); its own privacy and licence pages are in `assets/familia/`.
+ */
 @Composable private fun familiaApp() = FamiliaApp(stringResource(R.string.app_name), BuildConfig.VERSION_NAME, "SiriusMagic/notas.mcp",
-    stringResource(R.string.privacy_text))
+    stringResource(R.string.privacy_text), mcp = false)
 
 /** The app's colours, so the shared pages look like the rest of it. */
 @Composable private fun familiaColors() = NotesColors.let { c ->

@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -139,7 +140,7 @@ class StyleActions(val skin: (Int) -> Unit, val paper: (Paper) -> Unit, val pick
                 RoundButton(Icons.Outlined.Close, stringResource(R.string.close), onClick = onDone)
                 Text(stringResource(if (chosen == ShareKind.PDF) R.string.share_pdf else R.string.share_image), Modifier.weight(1f).padding(start = 14.dp), fontSize = 22.sp)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.clickable { mark = !mark }, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.watermark), Modifier.weight(1f))
                 Switch(mark, { mark = it })
             }
@@ -147,7 +148,7 @@ class StyleActions(val skin: (Int) -> Unit, val paper: (Paper) -> Unit, val pick
                 if (pages == null) Text(stringResource(R.string.too_long), Modifier.align(Alignment.Center), color = NotesColors.Danger)
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(pages) { Image(it.asImageBitmap(), stringResource(R.string.preview), Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp))) }
-                    if (chosen == ShareKind.PDF) item { Text(stringResource(R.string.pages_count, pages.size), color = NotesColors.Muted) }
+                    if (chosen == ShareKind.PDF) item { Text(pluralStringResource(R.plurals.pages_count, pages.size, pages.size), color = NotesColors.Muted) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -125,7 +125,6 @@
     <string name="remove">Remove</string>
     <string name="next">Next</string>
     <string name="format">Format</string>
-    <string name="camera">Camera</string>
     <string name="drawing">Drawing</string>
     <string name="table">Table</string>
     <string name="dictate">Dictate</string>
@@ -313,7 +312,10 @@
     <string name="watermark">Watermark</string>
     <string name="watermark_text">When sharing as PDF or picture, adds a faint «Notes» across it.</string>
     <string name="preview">Preview</string>
-    <string name="pages_count">%d pages</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
     <string name="too_long">The note is too long for this. Try PDF or text.</string>
     <string name="save">Save</string>
     <string name="saved">Saved</string>
@@ -336,7 +338,7 @@
     <string name="backup_help">The backup is yours: Notes does not upload it anywhere and it stays even if you uninstall the app. The trash is not copied.</string>
     <string name="restore_all">Everything</string>
     <string name="restore_pick_notes">Or pick notes:</string>
-    <string name="restore_summary">%1$d notes, %2$d folders and %3$d tasks will be added. %4$d were already here.</string>
+    <string name="restore_summary">Notes: %1$d · Folders: %2$d · Tasks: %3$d · Already here: %4$d</string>
     <string name="restore_locked">There are locked notes: the phone\'s lock will be asked.</string>
     <string name="restore_now">Restore</string>
     <string name="backup_done">Backup saved</string>

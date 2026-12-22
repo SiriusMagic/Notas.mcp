@@ -114,13 +114,16 @@ import com.zirakusa.notas.ui.theme.NotesColors
             marks = marks, pastel = state.cardColors, groupName = { groupName(it) }))
 }
 
-@Composable fun groupName(g: NotesRules.Group): String = when (g) {
+@Composable fun groupName(g: NotesRules.Group): String {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return when (g) {
     NotesRules.Group.Pinned -> stringResource(R.string.group_pinned)
     NotesRules.Group.Recent -> stringResource(R.string.group_recent)
     NotesRules.Group.Week -> stringResource(R.string.group_week)
     NotesRules.Group.Month -> stringResource(R.string.group_month)
     is NotesRules.Group.InMonth -> java.time.YearMonth.of(g.year, g.month)
-        .format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", java.util.Locale.getDefault())).replaceFirstChar { it.titlecase() }
+        .format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase() }
+    }
 }
 
 /** Nothing here: what goes here and what to do (a search that finds nothing, the trash, or a folder with no notes yet). */

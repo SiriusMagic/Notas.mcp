@@ -1,0 +1,15 @@
+## What holds for the whole family
+- {app} creates no accounts, shows no ads and includes no trackers or analytics. It has no internet permission.
+- Your data and settings stay on the phone, in the app's private storage, and are left out of Android's backups and the cloud. They are deleted when you uninstall the app or clear its data in Android's settings.
+- {app}'s exception: what you take out of the app stays even if you uninstall it. That is the local backups you make in "Local backups" (a ZIP file wherever you choose), and the notes you share or save as text, PDF or picture. If you include locked notes in a backup, anyone who has that file can read them: the file is not encrypted.
+- The microphone is only used when you tap "Record", and the recording stays in the note. Text recognition of photos and dictation run on the phone.
+- We do not sell or share personal information.
+- MCP mode (off by default): only if you turn it on in Arka can an assistant on this same phone, connected through Gateway Hub, look at (and, if you give it write access, change) your notes, folders and tasks. Locked notes and the trash never leave that way, and nothing is deleted for good from there.
+- Feedback and suggestions: {app} prepares the report and you choose which app sends it. With "Shake to report" a screenshot is kept in the app's temporary storage; it only leaves the phone if you share it.
+- Links such as "Rate us" or "Feedback" open your browser on a third-party site, with its own policy.
+
+## Children
+{app} is not meant for children under 13 and we do not knowingly collect data from children.
+
+## Your rights
+Ecuador's Organic Law on Personal Data Protection gives you the rights of access, rectification, deletion, objection and portability. Since we do not receive your data, you can exercise them yourself from the phone. For any question: github.com/{repo} (Issues section).

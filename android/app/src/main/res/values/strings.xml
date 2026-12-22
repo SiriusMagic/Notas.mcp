@@ -125,7 +125,6 @@
     <string name="remove">Quitar</string>
     <string name="next">Siguiente</string>
     <string name="format">Formato</string>
-    <string name="camera">Cámara</string>
     <string name="drawing">Dibujo</string>
     <string name="table">Tabla</string>
     <string name="dictate">Dictar</string>
@@ -317,7 +316,11 @@
     <string name="watermark">Marca de agua</string>
     <string name="watermark_text">Al compartir como PDF o imagen, añade «Notas» en tenue por encima.</string>
     <string name="preview">Vista previa</string>
-    <string name="pages_count">%d páginas</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d página</item>
+        <item quantity="many">%d páginas</item>
+        <item quantity="other">%d páginas</item>
+    </plurals>
     <string name="too_long">La nota es demasiado larga para esto. Prueba como PDF o como texto.</string>
     <string name="save">Guardar</string>
     <string name="saved">Guardado</string>
@@ -340,7 +343,7 @@
     <string name="backup_help">La copia es tuya: Notas no la sube a ningún sitio y sigue existiendo aunque desinstales la app. La papelera no se copia.</string>
     <string name="restore_all">Todo</string>
     <string name="restore_pick_notes">O elige notas:</string>
-    <string name="restore_summary">Se añadirán %1$d notas, %2$d carpetas y %3$d tareas. %4$d ya estaban.</string>
+    <string name="restore_summary">Notas: %1$d · Carpetas: %2$d · Tareas: %3$d · Ya estaban: %4$d</string>
     <string name="restore_locked">Hay notas bloqueadas: se pedirá el bloqueo del teléfono.</string>
     <string name="restore_now">Restaurar</string>
     <string name="backup_done">Copia guardada</string>

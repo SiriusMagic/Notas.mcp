@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.core.graphics.toColorInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -95,7 +96,7 @@ import com.zirakusa.notas.ui.theme.NotesColors
                     contentAlignment = Alignment.Center) { Icon(Icons.Outlined.FormatColorReset, stringResource(R.string.no_color), tint = NotesColors.Muted) }
             }
             items(palette) { hex ->
-                Box(Modifier.size(40.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor(hex))).border(1.dp, NotesColors.Chip, CircleShape)
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Color(hex.toColorInt())).border(1.dp, NotesColors.Chip, CircleShape)
                     .clickable { e.tool { TextEdits.style(it, kind, hex) } })
             }
         }
