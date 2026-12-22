@@ -19,10 +19,10 @@ import com.zirakusa.notas.data.TextEdits
 
 /**
  * The home-screen widgets: «Nota» (4×2 and 2×2: the pinned or newest note), «Notas» (4×2: the latest three) and
- * «Tareas» (2×3: open tasks, a ring to tick one, + to add). Locked notes never appear. Redrawn whenever notes change.
+ * «Tareas» (2×3: open tasks, a ring to tick one, + to add) and «Nota de voz» (2×2: one tap to record). Locked notes never appear. Redrawn whenever notes change.
  */
 object Widgets {
-    val kinds = listOf(NoteWidget::class.java, NoteSmallWidget::class.java, NotesListWidget::class.java, TasksWidget::class.java)
+    val kinds = listOf(NoteWidget::class.java, NoteSmallWidget::class.java, NotesListWidget::class.java, TasksWidget::class.java, VoiceWidget::class.java)
 
     /** Redraws every widget on the home screen (after any change in the app or through MCP). */
     fun refresh(context: Context) {
@@ -44,6 +44,9 @@ object Widgets {
         NoteWidget::class.java -> note(context, store, R.layout.widget_note)
         NoteSmallWidget::class.java -> note(context, store, R.layout.widget_note_small)
         NotesListWidget::class.java -> list(context, store)
+        VoiceWidget::class.java -> RemoteViews(context.packageName, R.layout.widget_voice).apply {
+            setOnClickPendingIntent(R.id.root, activity(context, 5, Intent().putExtra(MainActivity.EXTRA_RECORD, true)))
+        }
         else -> tasks(context, store)
     }
 
@@ -108,6 +111,9 @@ open class NotesWidgetProvider : AppWidgetProvider() {
 class NoteWidget : NotesWidgetProvider()
 class NoteSmallWidget : NotesWidgetProvider()
 class NotesListWidget : NotesWidgetProvider()
+
+/** «Nota de voz»: opens Notas recording (the microphone is asked there, with the reason, the first time). */
+class VoiceWidget : NotesWidgetProvider()
 
 /** «Tareas»: a tap on a ring marks that task done right from the home screen. */
 class TasksWidget : NotesWidgetProvider() {

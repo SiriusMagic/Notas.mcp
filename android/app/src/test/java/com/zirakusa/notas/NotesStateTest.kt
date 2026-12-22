@@ -64,7 +64,7 @@ class NotesStateTest {
         s.newNote(); s.editing!!.change(Draft("Taladro", "")); s.closeEditor()   // new note goes into the open folder
         assertEquals(folder.id, s.notes.single().folderId)
         s.deleteFolder(folder.id)
-        assertEquals(Section.Uncategorized, s.section)
+        assertEquals(Section.All, s.section)                                     // 1.0.0: back to «Todas»
         assertNull(s.notes.single().folderId)
         s.deleteFolder(12345)                                                    // not found: nothing happens
         s.addFolder("   ")                                                       // bad name: ignored
@@ -99,7 +99,7 @@ class NotesStateTest {
         assertEquals(1, s.count(Section.Locked))
         assertEquals(false, s.pick(Section.Locked))                    // still locked: asks the phone first
         s.unlock(); assertEquals(Section.Locked, s.section)
-        s.lockAgain(); assertEquals(Section.Uncategorized, s.section)
+        s.lockAgain(); assertEquals(Section.All, s.section)
         s.selectAll(); s.trashSelected()
         assertEquals(1, s.count(Section.Trash))
         s.pick(Section.Trash); s.selectAll(); s.deleteSelectedForever()

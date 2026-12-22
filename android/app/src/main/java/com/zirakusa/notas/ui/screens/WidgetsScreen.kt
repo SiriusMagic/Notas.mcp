@@ -42,7 +42,7 @@ import com.zirakusa.notas.data.Task
 import com.zirakusa.notas.data.TextEdits
 import com.zirakusa.notas.ui.theme.NotesColors
 
-enum class WidgetKind { NOTE, NOTE_SMALL, TASKS, LIST }
+enum class WidgetKind { NOTE, NOTE_SMALL, TASKS, LIST, VOICE }
 
 private val Paper = Color(0xFFEFE8DA)
 private val Ink = Color(0xFF111111)
@@ -64,7 +64,19 @@ private val Faded = Color(0xFF8A847A)
             Column(Modifier.weight(1.3f)) { Labeled("2×3") { TasksCard(tasks, Modifier.fillMaxWidth().aspectRatio(1.3f).clickable { onPick(WidgetKind.TASKS) }) } }
         }
         Labeled("4×2") { ListCard(notes.take(2), date, Modifier.fillMaxWidth().clickable { onPick(WidgetKind.LIST) }) }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f)) { Labeled("2×2") { VoiceCard(Modifier.fillMaxWidth().aspectRatio(1f).clickable { onPick(WidgetKind.VOICE) }) } }
+            Box(Modifier.weight(1.3f))
+        }
     }
+
+@Composable private fun VoiceCard(modifier: Modifier) = Column(modifier.clip(RoundedCornerShape(28.dp)).background(Paper).padding(16.dp),
+    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Box(Modifier.size(56.dp).border(2.dp, Color(0xFFE8B10E), CircleShape), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.widget_mic), null, Modifier.size(28.dp))
+    }
+    Text(stringResource(R.string.widget_voice), Modifier.padding(top = 10.dp), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+}
 
 @Composable private fun ColumnScope.Labeled(size: String, content: @Composable () -> Unit) {
     content()

@@ -16,6 +16,16 @@ import androidx.compose.ui.res.stringResource
 import com.zirakusa.notas.R
 import com.zirakusa.notas.data.NotesRules
 import com.zirakusa.notas.data.Section
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.zirakusa.notas.ui.screens.BackupActions
+import com.zirakusa.notas.ui.screens.BackupScreen
+import com.zirakusa.notas.ui.screens.FoldersScreen
+import com.zirakusa.notas.ui.screens.stamp
 import com.zirakusa.notas.ui.screens.EditorScreen
 import com.zirakusa.notas.ui.screens.DrawerLinks
 import com.zirakusa.notas.ui.screens.FolderDrawer
@@ -27,9 +37,10 @@ import com.zirakusa.notas.ui.screens.NotesScreen
 import com.zirakusa.notas.ui.theme.NotesColors
 import kotlinx.coroutines.launch
 
-/** What the app asks of the phone outside the editor (widgets, feedback page, clipboard, Gateway Hub). */
+/** What the app asks of the phone outside the editor (widgets, feedback page, Gateway Hub, backups, folder pictures). */
 class AppActions(
     val pinWidget: (WidgetKind) -> Unit = {}, val feedback: () -> Unit = {}, val openArka: () -> Unit = {},
+    val backup: BackupActions = BackupActions(), val coverPicture: (Long) -> Unit = {},
 )
 
 /**
@@ -42,22 +53,48 @@ class AppActions(
     allowNotifications: () -> Unit = {},
     actions: AppActions = AppActions(),
 ) {
+    var deleting by remember { mutableStateOf<Long?>(null) }
+    var naming by remember { mutableStateOf(false) }
+    val back = { state.page = Page.MAIN }
     when (state.page) {
         Page.MAIN -> Unit
-        Page.SETTINGS -> return SettingsScreen(state.themeMode, state.accent, state::changeTheme, state::changeAccent,
-            onMcp = actions.openArka) { state.page = Page.MAIN }
+        Page.SETTINGS -> return SettingsScreen(state, onMcp = actions.openArka, onBack = back)
         Page.WIDGETS -> return WidgetsScreen(NotesRules.visible(state.notes, Section.All), tasks.tasks,
-            { NotesRules.shortDate(it.updatedAt, now()) }, actions.pinWidget) { state.page = Page.MAIN }
+            { NotesRules.shortDate(it.updatedAt, now()) }, actions.pinWidget, back)
+        Page.FOLDERS -> {
+            FoldersScreen(state, { naming = true }, { deleting = it }, actions.coverPicture, back)
+            return FolderDialogs(state, naming, deleting, { naming = false }, { deleting = null })
+        }
+        Page.BACKUP -> {
+            val b = actions.backup
+            // Locked notes leave the app only after the phone's lock says yes.
+            return BackupScreen(state, BackupActions(
+                create = { locked -> if (locked) askUnlock { b.create(true) } else b.create(false) },
+                share = { locked -> if (locked) askUnlock { b.share(true) } else b.share(false) },
+                open = b.open, import = b.import,
+                restore = { plan -> if (plan.locked > 0) askUnlock { b.restore(plan) } else b.restore(plan) },
+            ), { stamp(it, "dd/MM/yyyy HH:mm") }, back)
+        }
     }
     val e = state.editing
-    if (e != null) {
-        EditorScreen(state, e, platform(e), now())
-        return
+    BoxWithConstraints {
+        val wide = maxWidth >= 840.dp
+        if (e != null && !wide) return@BoxWithConstraints EditorScreen(state, e, platform(e), now())
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(if (wide && e != null) 0.42f else 1f)) {
+                Main(state, tasks, askUnlock, now, allowNotifications, actions, { naming = true }, { deleting = it })
+            }
+            if (wide && e != null) Box(Modifier.weight(0.58f)) { EditorScreen(state, e, platform(e), now()) }
+        }
     }
+    FolderDialogs(state, naming, deleting, { naming = false }, { deleting = null })
+}
+
+/** The drawer and the list (left pane on big screens). */
+@Composable private fun Main(state: NotesState, tasks: TasksState, askUnlock: (() -> Unit) -> Unit, now: () -> Long, allowNotifications: () -> Unit,
+    actions: AppActions, onNewFolder: () -> Unit, onDeleteFolder: (Long) -> Unit) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    var naming by remember { mutableStateOf(false) }
-    var deleting by remember { mutableStateOf<Long?>(null) }
     val fixed = mapOf(
         Section.All to stringResource(R.string.all_notes), Section.Uncategorized to stringResource(R.string.uncategorized),
         Section.Locked to stringResource(R.string.locked), Section.Trash to stringResource(R.string.trash),
@@ -67,22 +104,29 @@ class AppActions(
             FolderDrawer(state, { s ->
                 state.tab = Tab.NOTES
                 if (state.pick(s)) scope.launch { drawer.close() } else askUnlock { state.unlock(); scope.launch { drawer.close() } }
-            }, { naming = true }, { deleting = it }, DrawerLinks(
+            }, { onNewFolder() }, onDeleteFolder, DrawerLinks(
                 widgets = { state.page = Page.WIDGETS; scope.launch { drawer.close() } },
                 feedback = actions.feedback,
                 settings = { state.page = Page.SETTINGS; scope.launch { drawer.close() } },
+                manage = { state.page = Page.FOLDERS; scope.launch { drawer.close() } },
+                backup = { state.page = Page.BACKUP; scope.launch { drawer.close() } },
             ))
         },
         drawerState = drawer,
     ) {
-        NotesScreen(state, tasks, state.sectionTitle { fixed.getValue(it) }, { NotesRules.shortDate(it.updatedAt, now()) }, allowNotifications) { scope.launch { drawer.open() } }
+        NotesScreen(state, tasks, state.sectionTitle { fixed.getValue(it) }, { NotesRules.shortDate(it.updatedAt, now()) }, allowNotifications,
+            marks = { state.kinds[it.id].orEmpty() }, now = now()) { scope.launch { drawer.open() } }
     }
-    if (naming) NameDialog(state.folders.map { it.name }, onDone = { naming = false; if (it != null) { state.addFolder(it); scope.launch { drawer.close() } } })
+}
+
+/** «Nueva carpeta» and «Eliminar carpeta» (asks first; its notes go back to «Sin categoría»). */
+@Composable private fun FolderDialogs(state: NotesState, naming: Boolean, deleting: Long?, doneNaming: () -> Unit, doneDeleting: () -> Unit) {
+    if (naming) NameDialog(state.folders.map { it.name }, onDone = { doneNaming(); if (it != null) state.addFolder(it) })
     deleting?.let { id ->
         val name = state.folders.firstOrNull { it.id == id }?.name.orEmpty()
-        AlertDialog({ deleting = null },
-            confirmButton = { TextButton({ deleting = null; state.deleteFolder(id) }) { Text(stringResource(R.string.delete), color = NotesColors.Danger) } },
-            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.cancel)) } },
+        AlertDialog(doneDeleting,
+            confirmButton = { TextButton({ doneDeleting(); state.deleteFolder(id) }) { Text(stringResource(R.string.delete), color = NotesColors.Danger) } },
+            dismissButton = { TextButton(doneDeleting) { Text(stringResource(R.string.cancel)) } },
             title = { Text(stringResource(R.string.delete_folder)) }, text = { Text(stringResource(R.string.delete_folder_info, name)) })
     }
 }

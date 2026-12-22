@@ -88,7 +88,7 @@ import com.zirakusa.notas.ui.theme.skin
 }
 
 /** 👕 «Fondo»: the backgrounds in a row, the chosen one framed in yellow. */
-@Composable fun SkinPanel(selected: Int, onPick: (Int) -> Unit, onDone: () -> Unit) = BottomPanel(onDone) {
+@Composable fun SkinPanel(selected: Int, onPick: (Int) -> Unit, onDone: () -> Unit, more: @Composable ColumnScope.() -> Unit = {}) = BottomPanel(onDone) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(Skins.all) { i, skin ->
             Box(
@@ -99,4 +99,5 @@ import com.zirakusa.notas.ui.theme.skin
             ) { if (i == 0) Icon(Icons.Outlined.Block, stringResource(R.string.no_background), Modifier.size(32.dp), tint = Color(0xFF999999)) }
         }
     }
+    more()
 }

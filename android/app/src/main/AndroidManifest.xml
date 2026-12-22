@@ -7,6 +7,12 @@
     <!-- «Recordatorio»: a notification at the chosen time, set again after the phone restarts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- «Alarma» style of a reminder: full screen over the lock screen, with sound and vibration. No exact alarms: the
+         reminder may come a few minutes late (setAndAllowWhileIdle), see CHANGELOG 1.0.0. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- «Grabar» a voice note: asked only when the person taps «Grabar», after the explanation. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- «Redireccionar a Hub»: only apps signed with the same key (Gateway Hub) get this permission. -->
     <!-- The family summary (Notas' card in Inicio): only apps signed with the same key may read it. -->
     <permission android:name="com.zirakusa.family.permission.SUMMARY" android:protectionLevel="signature"
@@ -39,6 +45,18 @@
             <intent-filter>
                 <action android:name="com.zirakusa.gatewayhub.action.APP" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- «Guardar como nota»: text chosen in any app becomes a new note. -->
+            <intent-filter android:label="@string/process_text_label">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- notas://lista, notas://nueva, notas://nota/{id}: open the list, a new note or a note (a locked one asks first). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="notas" />
             </intent-filter>
             <meta-data android:name="com.zirakusa.gatewayhub.module" android:value="notes_" />
             <meta-data android:name="com.zirakusa.gatewayhub.link" android:value="${applicationId}.hublink" />
@@ -109,7 +127,14 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_tasks" />
         </receiver>
+        <receiver android:name=".widget.VoiceWidget" android:exported="false" android:label="@string/widget_voice">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_voice" />
+        </receiver>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <!-- «Alarma»: shown by the reminder's full-screen notification, over the lock screen. -->
+        <activity android:name=".AlarmActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleInstance"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:taskAffinity="" tools:targetApi="27" />
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

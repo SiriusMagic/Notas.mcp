@@ -41,14 +41,16 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.notas.R
 import com.zirakusa.notas.data.Section
 import com.zirakusa.notas.ui.NotesState
+import com.zirakusa.notas.ui.theme.Covers
 import com.zirakusa.notas.ui.theme.NotesColors
 
-/** What the bottom of the side panel opens. */
-class DrawerLinks(val widgets: () -> Unit, val feedback: () -> Unit, val settings: () -> Unit)
+/** What the side panel opens. */
+class DrawerLinks(val widgets: () -> Unit, val feedback: () -> Unit, val settings: () -> Unit, val manage: () -> Unit = {}, val backup: () -> Unit = {})
 
 /**
- * Side panel «Carpetas»: fixed folders, the user's folders (long press = delete) and «Nuevo»; «Más › Añadir widget»;
- * and Comentarios / Ajustes at the bottom.
+ * Side panel: the four fixed folders (Todas, Sin categoría, Bloqueadas, Eliminadas recientemente); «Carpetas» with
+ * «Nuevo» and «Administrar» and the person's folders with their covers (long press = delete); «Más» with «Añadir
+ * widget» and «Copias locales»; and Comentarios / Ajustes at the bottom.
  */
 @Composable fun FolderDrawer(state: NotesState, onPick: (Section) -> Unit, onNewFolder: () -> Unit, onDeleteFolder: (Long) -> Unit, links: DrawerLinks) =
     Column(
@@ -56,30 +58,28 @@ class DrawerLinks(val widgets: () -> Unit, val feedback: () -> Unit, val setting
             .background(NotesColors.Raised).statusBarsPadding().navigationBarsPadding().padding(16.dp),
     ) {
       Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
-            Text(stringResource(R.string.folders), color = NotesColors.Muted, fontSize = 16.sp)
-            Spacer(Modifier.weight(1f))
-            TextButton(onNewFolder) { Text(stringResource(R.string.new_folder_short), color = NotesColors.Accent, fontSize = 16.sp) }
-        }
         val fixed = listOf(
             Triple(Section.All, Icons.Outlined.Inbox, R.string.all_notes),
             Triple(Section.Uncategorized, Icons.Outlined.Description, R.string.uncategorized),
             Triple(Section.Locked, Icons.Outlined.Lock, R.string.locked),
             Triple(Section.Trash, Icons.Outlined.Delete, R.string.trash),
         )
-        fixed.take(2).forEach { (s, icon, label) -> FolderRow(icon, stringResource(label), state.count(s), state.section == s) { onPick(s) } }
+        fixed.forEach { (s, icon, label) -> FolderRow({ Icon(icon, null, tint = NotesColors.Muted) }, stringResource(label), state.count(s), state.section == s) { onPick(s) } }
+        HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 12.dp), color = NotesColors.Chip)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
+            Text(stringResource(R.string.folders), color = NotesColors.Muted, fontSize = 16.sp)
+            Spacer(Modifier.weight(1f))
+            TextButton(onNewFolder) { Text(stringResource(R.string.new_folder_short), color = NotesColors.Accent, fontSize = 16.sp) }
+            TextButton(links.manage) { Text(stringResource(R.string.manage), color = NotesColors.Accent, fontSize = 16.sp) }
+        }
         state.folders.forEach { f ->
             val s = Section.InFolder(f.id)
-            FolderRow(Icons.Outlined.Folder, f.name, state.count(s), state.section == s, onLongClick = { onDeleteFolder(f.id) }) { onPick(s) }
+            FolderRow({ CoverIcon(f, state.attachmentDir) }, f.name, state.count(s), state.section == s, onLongClick = { onDeleteFolder(f.id) }) { onPick(s) }
         }
-        fixed.drop(2).forEach { (s, icon, label) -> FolderRow(icon, stringResource(label), state.count(s), state.section == s) { onPick(s) } }
         HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 12.dp), color = NotesColors.Chip)
         Text(stringResource(R.string.more_section), color = NotesColors.Muted, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = links.widgets).padding(horizontal = 8.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.add_widget), Modifier.weight(1f), fontSize = 18.sp)
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = NotesColors.Muted)
-        }
+        Link(stringResource(R.string.add_widget), links.widgets)
+        Link(stringResource(R.string.local_backups), links.backup)
       }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
             Bottom(Icons.Outlined.HeadsetMic, stringResource(R.string.feedback), links.feedback)
@@ -94,13 +94,31 @@ class DrawerLinks(val widgets: () -> Unit, val feedback: () -> Unit, val setting
         Text(label, color = NotesColors.Muted, fontSize = 15.sp, modifier = Modifier.padding(top = 6.dp))
     }
 
-@Composable private fun FolderRow(icon: ImageVector, name: String, count: Int, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) =
+@Composable private fun Link(label: String, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), fontSize = 18.sp)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = NotesColors.Muted)
+    }
+
+/** A folder's cover: its picture, its colour, or the folder icon. */
+@Composable fun CoverIcon(f: com.zirakusa.notas.data.Folder, dir: java.io.File, size: Int = 26) {
+    val shape = RoundedCornerShape(7.dp)
+    when {
+        f.coverFile != null -> coil.compose.AsyncImage(java.io.File(dir, f.coverFile), null, Modifier.size(size.dp).clip(shape),
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        Covers.of(f.cover) != null -> androidx.compose.foundation.layout.Box(Modifier.size(size.dp).clip(shape).background(Covers.of(f.cover)!!))
+        else -> Icon(Icons.Outlined.Folder, null, Modifier.size(size.dp), tint = NotesColors.Muted)
+    }
+}
+
+@Composable private fun FolderRow(icon: @Composable () -> Unit, name: String, count: Int, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) =
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (selected) NotesColors.Chip else NotesColors.Raised)
             .combinedClickable(onLongClick = onLongClick, onClick = onClick).padding(horizontal = 12.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = NotesColors.Muted)
+        icon()
         Text(name, Modifier.weight(1f).padding(start = 16.dp), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(count.toString(), color = NotesColors.Muted, fontSize = 16.sp)
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = NotesColors.Muted)

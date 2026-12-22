@@ -42,6 +42,7 @@ class MainActivity : FragmentActivity() {
     private lateinit var state: NotesState
     private lateinit var tasks: TasksState
     private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private lateinit var backups: BackupController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +53,11 @@ class MainActivity : FragmentActivity() {
         val widgets = { Widgets.refresh(this) }
         state = NotesState(store, reminders = alarms, onChange = widgets)
         tasks = TasksState(store, reminders = alarms, onChange = widgets)
+        backups = BackupController(this, state)
+        if (store.setting(WELCOMED) == null) {
+            store.putSetting(WELCOMED, "1")
+            if (state.notes.isEmpty()) state.welcome(getString(R.string.welcome_title), getString(R.string.welcome_body))
+        }
         McpMode.load(this)
         McpMode.onChanged = { state.refresh(); tasks.refresh(); widgets() }
         if (savedInstanceState == null) handle(intent)
@@ -73,15 +79,36 @@ class MainActivity : FragmentActivity() {
                 }
                 NotesApp(state, tasks, askUnlock = { onOpen -> LockGate.ask(this, onOpen) }, platform = { rememberPlatform(state, it) },
                     allowNotifications = { if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                    actions = AppActions(pinWidget = ::pinWidget, feedback = ::feedback, openArka = ::openArka))
+                    actions = AppActions(pinWidget = ::pinWidget, feedback = ::feedback, openArka = ::openArka, backup = backups.actions,
+                        coverPicture = backups::pickCover))
             }
         }
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
 
-    /** A home-screen shortcut or a reminder opens its note (a locked one asks for the phone's lock first), or «Tareas». */
+    /**
+     * A home-screen shortcut or a reminder opens its note (a locked one asks for the phone's lock first), or «Tareas»;
+     * «Guardar como nota» (text chosen in another app) starts a note with it; the voice widget starts a voice note;
+     * links notas://lista, notas://nueva and notas://nota/{id} open the list, a new note or a note.
+     */
     private fun handle(intent: Intent) {
+        if (intent.action == Intent.ACTION_PROCESS_TEXT) {
+            val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.take(100_000).orEmpty()
+            if (text.isNotBlank()) { state.closeEditor(); state.newNoteWith("", text) }
+            return
+        }
+        if (intent.getBooleanExtra(EXTRA_RECORD, false)) { state.closeEditor(); state.newNoteStarting(NotesState.Start.RECORD); return }
+        intent.data?.takeIf { it.scheme == "notas" }?.let { uri ->
+            state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.NOTES
+            when (uri.host) {
+                "nueva" -> state.newNote()
+                "nota" -> uri.lastPathSegment?.toLongOrNull()?.let { id ->
+                    if (!state.openById(id) && state.notes.any { it.id == id && it.locked && it.deletedAt == null }) LockGate.ask(this) { state.unlock(); state.openById(id) }
+                }
+            }
+            return
+        }
         if (intent.hasExtra(EXTRA_TASKS)) {
             state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.TASKS
             tasks.refresh()
@@ -106,6 +133,7 @@ class MainActivity : FragmentActivity() {
         val cls = when (kind) {
             WidgetKind.NOTE -> NoteWidget::class.java; WidgetKind.NOTE_SMALL -> NoteSmallWidget::class.java
             WidgetKind.LIST -> NotesListWidget::class.java; WidgetKind.TASKS -> TasksWidget::class.java
+            WidgetKind.VOICE -> com.zirakusa.notas.widget.VoiceWidget::class.java
         }
         if (!Widgets.pin(this, cls)) Toast.makeText(this, R.string.widget_add_failed, Toast.LENGTH_LONG).show()
     }
@@ -125,6 +153,8 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_NOTE = "note_id"
         const val EXTRA_TASKS = "tasks"
         const val EXTRA_NEW_TASK = "new_task"
+        const val EXTRA_RECORD = "record"
+        private const val WELCOMED = "welcomed"
         const val FEEDBACK_URL = "https://github.com/SiriusMagic/Notas.mcp/issues"
     }
 }

@@ -130,8 +130,9 @@ object Tables {
 
     fun clean(cell: String) = cell.replace('|', '/').replace('\n', ' ').trim()
 
+    /** Typing in a cell: «|» and new lines become «/» and a space (spaces stay while typing; [render] trims). */
     fun set(cells: List<List<String>>, row: Int, column: Int, value: String) =
-        cells.mapIndexed { r, line -> if (r != row) line else line.mapIndexed { c, v -> if (c == column) clean(value) else v } }
+        cells.mapIndexed { r, line -> if (r != row) line else line.mapIndexed { c, v -> if (c == column) value.replace('|', '/').replace('\n', ' ') else v } }
 
     fun addRow(cells: List<List<String>>, after: Int) =
         cells.toMutableList().apply { add((after + 1).coerceIn(0, size), List(cells.firstOrNull()?.size ?: 1) { "" }) }

@@ -24,9 +24,15 @@ import androidx.core.graphics.drawable.IconCompat
 import com.zirakusa.notas.data.Attachment
 import com.zirakusa.notas.data.NotesRules
 import com.zirakusa.notas.data.TextEdits
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
+import com.zirakusa.notas.data.Links
 import com.zirakusa.notas.ui.EditorPlatform
 import com.zirakusa.notas.ui.Editing
+import com.zirakusa.notas.ui.LinkAction
 import com.zirakusa.notas.ui.NotesState
+import com.zirakusa.notas.ui.ShareKind
+import com.zirakusa.notas.ui.SoundPlayer
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -58,6 +64,29 @@ import java.io.File
     }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val image = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+    val micDone = remember { arrayOfNulls<(Boolean) -> Unit>(1) }
+    val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> micDone[0]?.invoke(ok); micDone[0] = null }
+    val recording = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            NoteFiles.importSound(context, uri, dir)?.let { (name, ms) -> state.attach(Attachment.Kind.AUDIO, name, ms) } ?: toast(R.string.audio_failed)
+        }
+    }
+    val backdrop = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            NoteFiles.import(context, uri, dir)?.let { state.backdropOpen(it, e.note.backdropBlur, e.note.backdropFade.takeIf { f -> f > 0 } ?: 30) } ?: toast(R.string.photo_failed)
+        }
+    }
+    val saver = rememberSaver(context, state, e)
+    val audio = remember { PhoneAudio(context) }
+    val player = remember {
+        object : SoundPlayer {
+            override fun play(file: File, from: Int) = Playback.play(file, from)
+            override fun pause() = Playback.pause()
+            override fun seek(ms: Int) = Playback.seek(ms)
+            override fun playing(file: File) = Playback.playing(file)
+            override fun position(file: File) = Playback.position(file)
+        }
+    }
 
     val arka = remember { ArkaAi(context) }
 
@@ -97,6 +126,21 @@ import java.io.File
             override fun allowNotifications() {
                 if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+            override val audio = audio
+            override val player = player
+            override fun canRecord() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            override fun askMicrophone(done: (Boolean) -> Unit) { micDone[0] = done; microphone.launch(Manifest.permission.RECORD_AUDIO) }
+            override fun pickRecording() = recording.launch(arrayOf("audio/*"))
+            override fun previewPdf(watermark: Boolean, width: Int) = saver.render(watermark).previewPages(width)
+            override fun previewImage(watermark: Boolean) = saver.render(watermark).image()
+            override fun send(kind: ShareKind, watermark: Boolean) = saver.send(kind, watermark)
+            override fun save(kind: ShareKind, watermark: Boolean) = saver.save(kind, watermark)
+            override fun pickBackdrop() = backdrop.launch(image)
+            override fun replacePhoto(a: Attachment, bitmap: Bitmap) {
+                scope.launch { state.replaceAttachmentFile(a, NoteFiles.saveJpeg(bitmap, dir)) }
+            }
+            override fun exportFile(a: Attachment) = saver.export(a)
+            override fun link(link: Links.Link, action: LinkAction) = openLink(context, link, action)
         }
     }
 }

@@ -32,6 +32,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.zirakusa.notas.R
+import com.zirakusa.notas.data.Attachment
+import com.zirakusa.notas.ui.theme.Covers
+import com.zirakusa.notas.ui.theme.Skin
 import com.zirakusa.notas.data.Layout
 import com.zirakusa.notas.data.Note
 import com.zirakusa.notas.data.NotesRules
@@ -40,29 +55,60 @@ import com.zirakusa.notas.ui.theme.NotesColors
 import com.zirakusa.notas.ui.theme.Skins
 import com.zirakusa.notas.ui.theme.skin
 
-/** How a card reacts: tap opens (or ticks while selecting), long press starts selecting. */
-class CardActions(val date: (Note) -> String, val selected: Set<Long>, val selecting: Boolean, val onTap: (Note) -> Unit, val onLongPress: (Note) -> Unit)
+/**
+ * How a card reacts: tap opens (or ticks while selecting), long press starts selecting. [marks] says which notes have
+ * recordings or photos (small icons on the card); [pastel] = «Tarjetas de colores»; [groupName] names a date header.
+ */
+class CardActions(val date: (Note) -> String, val selected: Set<Long>, val selecting: Boolean, val onTap: (Note) -> Unit, val onLongPress: (Note) -> Unit,
+    val marks: (Note) -> Set<Attachment.Kind> = { emptySet() }, val pastel: Boolean = false, val groupName: @Composable (NotesRules.Group) -> String = { "" })
 
-/** The notes in the chosen view. */
-@Composable fun NoteList(notes: List<Note>, layout: Layout, padding: PaddingValues, a: CardActions) {
+/** The notes in the chosen view, under their date headers ([groups]: null header = no header). */
+@Composable fun NoteList(groups: List<Pair<NotesRules.Group?, List<Note>>>, layout: Layout, padding: PaddingValues, a: CardActions) {
     val gap = Arrangement.spacedBy(12.dp)
     when (layout) {
         Layout.GRID -> LazyVerticalStaggeredGrid(StaggeredGridCells.Fixed(2), contentPadding = padding, horizontalArrangement = gap, verticalItemSpacing = 12.dp) {
-            items(notes, key = { it.id }) { NoteCard(it, previewLines = 2, a) }
+            groups.forEach { (g, notes) ->
+                if (g != null) item(key = "g$g", span = StaggeredGridItemSpan.FullLine) { Header(a.groupName(g)) }
+                items(notes, key = { it.id }) { NoteCard(it, previewLines = 2, a) }
+            }
         }
         Layout.CARD -> LazyColumn(contentPadding = padding, verticalArrangement = gap) {
-            items(notes, key = { it.id }) { NoteCard(it, previewLines = 4, a) }
+            groups.forEach { (g, notes) ->
+                if (g != null) item(key = "g$g") { Header(a.groupName(g)) }
+                items(notes, key = { it.id }) { NoteCard(it, previewLines = 4, a) }
+            }
         }
         Layout.LIST -> LazyColumn(contentPadding = padding) {
-            items(notes, key = { it.id }) { NoteRow(it, a); HorizontalDivider(color = NotesColors.Chip) }
+            groups.forEach { (g, notes) ->
+                if (g != null) item(key = "g$g") { Header(a.groupName(g)) }
+                items(notes, key = { it.id }) { NoteRow(it, a); HorizontalDivider(color = NotesColors.Chip) }
+            }
         }
     }
 }
 
+@Composable private fun Header(text: String) = Text(text, Modifier.padding(top = 6.dp, bottom = 2.dp, start = 4.dp), color = NotesColors.Muted,
+    fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+
+/** Small icons: locked, reminder, recordings, photos, checklist progress. */
+@Composable private fun Marks(note: Note, a: CardActions, tint: Color) = Row(verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val kinds = a.marks(note)
+    if (note.locked) Icon(Icons.Outlined.Lock, stringResource(R.string.locked), Modifier.size(15.dp), tint = tint)
+    if (note.remindAt != null) Icon(Icons.Outlined.Alarm, stringResource(R.string.reminder), Modifier.size(15.dp), tint = tint)
+    if (Attachment.Kind.AUDIO in kinds) Icon(Icons.Outlined.GraphicEq, stringResource(R.string.voice_note), Modifier.size(15.dp), tint = tint)
+    if (Attachment.Kind.PHOTO in kinds || Attachment.Kind.DRAWING in kinds) Icon(Icons.Outlined.Image, stringResource(R.string.photo), Modifier.size(15.dp), tint = tint)
+    NotesRules.progress(note.body)?.let { (done, total) ->
+        Icon(Icons.Outlined.TaskAlt, null, Modifier.size(15.dp), tint = tint)
+        Text("$done/$total", color = tint, fontSize = 12.sp)
+    }
+}
+
 @Composable private fun NoteCard(note: Note, previewLines: Int, a: CardActions) {
-    val skin = Skins.of(note.color)
+    val pastel = a.pastel && note.color == 0
+    val skin = if (pastel) Skin(Brush.linearGradient(listOf(Covers.pastel(note.id), Covers.pastel(note.id))), light = true) else Skins.of(note.color)
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).then(if (note.color == 0) Modifier.background(NotesColors.Card) else Modifier.skin(skin))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).then(if (note.color == 0 && !pastel) Modifier.background(NotesColors.Card) else Modifier.skin(skin))
             .combinedClickable(onLongClick = { a.onLongPress(note) }) { a.onTap(note) }.padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -78,6 +124,8 @@ class CardActions(val date: (Note) -> String, val selected: Set<Long>, val selec
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             DateChip(a.date(note))
+            Spacer(Modifier.width(8.dp))
+            Marks(note, a, skin.muted)
             Spacer(Modifier.weight(1f))
             if (a.selecting) Tick(note.id in a.selected)
         }
@@ -94,7 +142,8 @@ class CardActions(val date: (Note) -> String, val selected: Set<Long>, val selec
             Text(TextEdits.plain(NotesRules.displayTitle(note)), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-            Text(a.date(note), color = NotesColors.Muted, fontSize = 14.sp)
+            Text(a.date(note), color = NotesColors.Muted, fontSize = 14.sp, modifier = Modifier.padding(end = 6.dp))
+            Marks(note, a, NotesColors.Muted)
             Text(
                 TextEdits.plain(NotesRules.preview(note)).replace('\n', ' '), Modifier.padding(start = 10.dp),
                 color = NotesColors.Muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,

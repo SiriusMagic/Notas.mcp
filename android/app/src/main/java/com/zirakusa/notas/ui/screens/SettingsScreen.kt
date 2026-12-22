@@ -15,6 +15,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.ColumnScope
+import com.zirakusa.familia.ui.FamiliaGroup
+import com.zirakusa.familia.ui.FamiliaSwitch
+import com.zirakusa.notas.ui.NotesState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,7 +44,17 @@ import com.zirakusa.familia.ui.AccentChoices
  * «Ajustes»: the family's settings from Stone (module `familia`): Temas y personalización (Sistema, Claro u Oscuro and
  * the accent, plus «Mío»), Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and Sobre Notas.
  */
-@Composable fun SettingsScreen(mode: ThemeMode, accent: Accent, onMode: (ThemeMode) -> Unit, onAccent: (Accent) -> Unit, onMcp: () -> Unit, onBack: () -> Unit) {
+@Composable fun SettingsScreen(state: NotesState, onMcp: () -> Unit, onBack: () -> Unit) =
+    SettingsScreen(state.themeMode, state.accent, state::changeTheme, state::changeAccent, onMcp, onBack) {
+        FamiliaGroup {
+            FamiliaSwitch(stringResource(R.string.card_colors), stringResource(R.string.card_colors_text), state.cardColors, state::changeCardColors)
+            FamiliaSwitch(stringResource(R.string.watermark), stringResource(R.string.watermark_text), state.watermark, state::changeWatermark)
+            FamiliaSwitch(stringResource(R.string.weekly), stringResource(R.string.weekly_text_setting), state.weekly, state::changeWeekly)
+        }
+    }
+
+@Composable fun SettingsScreen(mode: ThemeMode, accent: Accent, onMode: (ThemeMode) -> Unit, onAccent: (Accent) -> Unit, onMcp: () -> Unit, onBack: () -> Unit,
+    extra: @Composable ColumnScope.() -> Unit = {}) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) {
@@ -63,6 +77,7 @@ import com.zirakusa.familia.ui.AccentChoices
             RoundButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = onBack)
             Text(stringResource(R.string.settings), Modifier.padding(start = 16.dp), fontSize = 26.sp)
         }
+        extra()
         val status = stringResource(if (HubIpc.enabled) com.zirakusa.familia.R.string.familia_hub_status_on else R.string.mcp_status_off)
         FamiliaSettingsRows({ page = it }, FamiliaMcp(HubIpc.enabled, status, ipc = true) { page = FamiliaPage.HUB })
     }

@@ -82,18 +82,20 @@ import com.zirakusa.notas.ui.theme.NotesColors
 @Composable fun TaskDialog(tasks: TasksState, allowNotifications: () -> Unit = {}) {
     val task = tasks.editing ?: return
     var remind by remember(task) { mutableStateOf(task.remindAt) }
+    var repeat by remember(task) { mutableStateOf(task.repeat) }
     var picking by remember(task) { mutableStateOf(false) }
-    InputDialog(stringResource(if (task.id == 0L) R.string.new_task else R.string.edit_task), task.text, 500, tasks::cancel, { tasks.done(it, remind) },
+    InputDialog(stringResource(if (task.id == 0L) R.string.new_task else R.string.edit_task), task.text, 500, tasks::cancel, { tasks.done(it, remind, repeat) },
         onDelete = if (task.id != 0L) ({ tasks.delete(task) }) else null,
         extra = {
             Row(Modifier.fillMaxWidth().padding(top = 14.dp).clickable { picking = true }, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Alarm, null, tint = if (remind != null) NotesColors.Accent else NotesColors.Muted)
                 Spacer(Modifier.width(10.dp))
-                Text(remind?.let { when_(it) } ?: stringResource(R.string.add_reminder), color = if (remind != null) NotesColors.Accent else NotesColors.Text, fontSize = 16.sp)
+                Text(remind?.let { at -> when_(at) + if (repeat != com.zirakusa.notas.data.Repeat.ONCE) " · " + repeatName(repeat) else "" } ?: stringResource(R.string.add_reminder), color = if (remind != null) NotesColors.Accent else NotesColors.Text, fontSize = 16.sp)
             }
         })
-    if (picking) ReminderPicker(remind, { at -> if (at != null) allowNotifications(); remind = at; picking = false }) { picking = false }
+    if (picking) ReminderPicker(remind, repeat, false, { at, r, _ -> if (at != null) allowNotifications(); remind = at; repeat = if (at == null) com.zirakusa.notas.data.Repeat.ONCE else r; picking = false },
+        { picking = false }, withStyle = false)
 }
 
 private fun when_(millis: Long): String = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault())
-    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy, hh:mm a"))
+    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm"))

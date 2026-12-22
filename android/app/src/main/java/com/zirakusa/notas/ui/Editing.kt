@@ -6,7 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.zirakusa.notas.data.Attachment
+import com.zirakusa.notas.data.Blocks
 import com.zirakusa.notas.data.Note
+import com.zirakusa.notas.data.NotesRules
 import com.zirakusa.notas.data.TextEdits
 
 /**
@@ -45,6 +47,39 @@ class Editing(note: Note, val history: UndoHistory, attachments: List<Attachment
     fun tool(edit: (TextEdits.Edit) -> TextEdits.Edit) { if (!readOnly) apply(edit(cursor)) }
 
     val heading get() = TextEdits.headingAt(cursor)
+    val alignment get() = TextEdits.alignAt(cursor)
+    /** «N palabras» next to the date. */
+    val words get() = NotesRules.words(draft.title, draft.body)
+
+    /** The note cut into text pieces and blocks (photos, recordings, tables, dividers) for the editor. */
+    val pieces get() = Blocks.split(body.text, attachments.map { it.file }.toSet())
+
+    /** What the text box of [piece] shows: its text, with the cursor and the keyboard's composing part when they are in it. */
+    fun valueOf(piece: Blocks.Text): TextFieldValue {
+        if (piece.phantom) return TextFieldValue("")
+        val start = Blocks.offsetOf(body.text, piece.from)
+        val len = piece.text.length
+        fun local(p: Int) = (p - start).coerceIn(0, len)
+        val inside = body.selection.start in start..start + len
+        val composing = body.composition?.takeIf { it.start >= start && it.end <= start + len }?.let { TextRange(it.start - start, it.end - start) }
+        return TextFieldValue(piece.text, if (inside) TextRange(local(body.selection.start), local(body.selection.end)) else TextRange(len), composing)
+    }
+
+    /** Typing in the text box of [piece]: the whole text changes there (lists continue, boxes tick, as in [changeBody]). */
+    fun changePiece(piece: Blocks.Text, value: TextFieldValue) {
+        if (readOnly) return
+        if (piece.phantom && value.text.isEmpty()) return
+        val (text, start) = Blocks.replace(body.text, piece, value.text)
+        val composing = value.composition?.let { TextRange(it.start + start, it.end + start) }
+        changeBody(TextFieldValue(text, TextRange(start + value.selection.start, start + value.selection.end), composing))
+    }
+
+    /** A table or divider changed: lines [from]..[to] become [lines] (one undo step). */
+    fun replaceLines(from: Int, to: Int, lines: List<String>) {
+        if (readOnly) return
+        val text = Blocks.replaceLines(body.text, from, to, lines)
+        apply(TextEdits.Edit(text, Blocks.offsetOf(text, from + lines.size).coerceAtMost(text.length)))
+    }
 
     fun undo() { draft = history.undo(); body = TextFieldValue(draft.body, TextRange(draft.body.length)) }
     fun redo() { draft = history.redo(); body = TextFieldValue(draft.body, TextRange(draft.body.length)) }

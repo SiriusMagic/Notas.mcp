@@ -134,6 +134,10 @@ object Backup {
     }
 
     /** The text with every attachment mark pointing to its new file name ([renamed]: old → new). */
+    /** The backup's files that [plan] needs (attachments, backgrounds, folder covers). */
+    fun filesOf(plan: Plan): List<String> = (plan.notes.flatMap { r -> r.attachments.map { it.file } + listOfNotNull(r.note.backdrop) } +
+        plan.newFolders.mapNotNull { it.coverFile }).distinct()
+
     fun renameMarks(body: String, renamed: Map<String, String>): String = body.split('\n').joinToString("\n") { line ->
         renamed.entries.firstOrNull { line == Blocks.imageMark(it.key) || line == Blocks.audioMark(it.key) }?.let { (old, new) ->
             if (line.startsWith("[img:")) Blocks.imageMark(new) else Blocks.audioMark(new)

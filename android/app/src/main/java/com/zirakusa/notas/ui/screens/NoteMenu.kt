@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.AddToHomeScreen
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material.icons.outlined.Compress
@@ -38,7 +39,7 @@ import com.zirakusa.notas.ui.theme.NotesColors
 /** What the ⋮ menu can do; the editor fills it in. */
 class MenuActions(
     val pin: () -> Unit, val background: () -> Unit, val lock: () -> Unit, val share: () -> Unit, val home: () -> Unit,
-    val remind: () -> Unit, val compress: () -> Unit, val move: () -> Unit, val delete: () -> Unit,
+    val remind: () -> Unit, val compress: () -> Unit, val move: () -> Unit, val delete: () -> Unit, val mindMap: () -> Unit = {},
 )
 
 /** ⋮ inside a note: Fijar, Fondo, Bloquear, Compartir; then the list; «Creado en» at the bottom. */
@@ -55,6 +56,7 @@ class MenuActions(
         Item(Icons.Outlined.Alarm, reminder ?: stringResource(R.string.reminder), onClick = run(a.remind))
         Item(Icons.Outlined.Compress, stringResource(R.string.compress_images), enabled = e.attachments.any { it.kind == Attachment.Kind.PHOTO }, onClick = run(a.compress))
         Item(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.move_note), onClick = run(a.move))
+        Item(Icons.Outlined.AccountTree, stringResource(R.string.mind_map), onClick = run(a.mindMap))
         Item(Icons.Outlined.Delete, stringResource(R.string.delete), last = true, onClick = run(a.delete))
     }
     Text(stringResource(R.string.created_at, created), color = NotesColors.Muted, fontSize = 15.sp, modifier = Modifier.padding(start = 8.dp))

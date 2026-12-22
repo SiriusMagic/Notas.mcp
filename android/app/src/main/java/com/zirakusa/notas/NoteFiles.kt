@@ -42,6 +42,23 @@ object NoteFiles {
         if (fixPhoto(tmp)) tmp.name else { tmp.delete(); null }
     }
 
+    /** A cropped or doodled photo, as a new JPEG. */
+    suspend fun saveJpeg(bitmap: Bitmap, dir: File): String = withContext(Dispatchers.IO) { newFile(dir, "jpg").also { write(bitmap, it, 90) }.name }
+
+    /** «Elegir de grabaciones»: copies a sound file into [dir]; its new name and length, or null when it is not sound. */
+    suspend fun importSound(context: Context, uri: Uri, dir: File): Pair<String, Long>? = withContext(Dispatchers.IO) {
+        val type = context.contentResolver.getType(uri).orEmpty()
+        val ext = when { "mpeg" in type -> "mp3"; "ogg" in type -> "ogg"; "wav" in type -> "wav"; "aac" in type -> "aac"; "amr" in type -> "amr"; else -> "m4a" }
+        val tmp = newFile(dir, ext)
+        runCatching { context.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } } ?: return@withContext null }
+            .onFailure { tmp.delete(); return@withContext null }
+        val ms = PhoneAudio.durationOf(tmp)
+        if (ms <= 0) { tmp.delete(); null } else tmp.name to ms
+    }
+
+    /** A picture from the gallery made small (folder cover, own background). */
+    suspend fun importSmall(context: Context, uri: Uri, dir: File): String? = import(context, uri, dir)
+
     suspend fun saveDrawing(bitmap: Bitmap, dir: File): String = withContext(Dispatchers.IO) {
         newFile(dir, "png").also { f -> f.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }.name
     }
