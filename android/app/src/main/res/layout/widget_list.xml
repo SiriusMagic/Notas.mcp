@@ -3,10 +3,15 @@
     xmlns:tools="http://schemas.android.com/tools" android:id="@+id/root"
     android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
     android:background="@drawable/widget_dark" android:paddingHorizontal="20dp" android:paddingVertical="16dp">
-    <TextView android:id="@+id/header" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:drawableStart="@drawable/widget_icon" android:drawablePadding="10dp" android:gravity="center_vertical"
-        android:text="@string/widget_notes" android:textColor="#FFFFFF" android:textSize="20sp"
-        tools:ignore="UseCompatTextViewDrawableXml" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/header" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:drawableStart="@drawable/widget_icon" android:drawablePadding="10dp" android:gravity="center_vertical"
+            android:text="@string/widget_notes" android:textColor="#FFFFFF" android:textSize="20sp"
+            tools:ignore="UseCompatTextViewDrawableXml" />
+        <TextView android:id="@+id/see_all" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:padding="6dp" android:text="@string/see_all" android:textColor="#FFC24D" android:textSize="15sp" />
+    </LinearLayout>
     <LinearLayout android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:layout_marginTop="6dp" />
     <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content"

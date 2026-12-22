@@ -73,6 +73,8 @@ object Widgets {
         }
         setViewVisibility(R.id.empty, if (notes.isEmpty()) View.VISIBLE else View.GONE)
         setOnClickPendingIntent(R.id.header, open(context, null))
+        // «Ver todo»: the app's list with every note.
+        setOnClickPendingIntent(R.id.see_all, activity(context, 6, Intent().putExtra(MainActivity.EXTRA_ALL, true)))
     }
 
     private fun tasks(context: Context, store: NoteStore) = RemoteViews(context.packageName, R.layout.widget_tasks).apply {

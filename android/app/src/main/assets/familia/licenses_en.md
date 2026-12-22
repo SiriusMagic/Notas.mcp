@@ -14,7 +14,7 @@ github.com/{repo}
 - Familia (settings shared with Stone) — the authors of Stone.
 
 ## Other terms
-- ML Kit Text Recognition (Google): used under the ML Kit terms (developers.google.com/ml-kit/terms). It runs on the phone; its usage reports to Google are removed from the app.
+- ML Kit Text Recognition (Google): used under the ML Kit terms (developers.google.com/ml-kit/terms). It brings Google Play services and Firebase components with it (for example the data transport and common components), used under those same terms. It runs on the phone; the internet permission it adds is removed from the manifest, so it cannot send anything.
 
 ## Made with what Android brings
 Shared PDFs and pictures are drawn with Android's own tools (PrintedPdfDocument and Canvas), and recordings use MediaRecorder and MediaPlayer: no libraries were added for that.

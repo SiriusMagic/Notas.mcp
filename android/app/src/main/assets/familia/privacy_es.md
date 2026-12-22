@@ -4,8 +4,9 @@
 - Excepción de {app}: lo que tú sacas de la app sigue existiendo aunque la desinstales. Eso son las copias locales que creas en «Copias locales» (un archivo ZIP donde tú eliges), y las notas que compartes o guardas como texto, PDF o imagen. Si incluyes notas bloqueadas en una copia, cualquiera que tenga ese archivo puede leerlas: el archivo no está cifrado.
 - El micrófono solo se usa cuando tocas «Grabar», y la grabación se queda en la nota. El reconocimiento de texto de las fotos y el dictado se hacen en el teléfono.
 - No vendemos ni compartimos información personal.
-- Modo MCP (apagado de fábrica): solo si lo activas en Arka, un asistente de este mismo teléfono, conectado por Gateway Hub, puede consultar (y, si le das permiso de escritura, cambiar) tus notas, carpetas y tareas. Las notas bloqueadas y la papelera nunca salen por ahí, y desde ahí nada se borra para siempre.
-- Opiniones y sugerencias: {app} prepara el informe y tú eliges con qué aplicación enviarlo. Con «Agitar para reportar» se guarda una captura de la pantalla en la memoria temporal de la app; solo sale si tú la compartes.
+- Modo MCP (apagado de fábrica): solo si lo activas en Arka, un asistente de este mismo teléfono, conectado por Gateway Hub, puede consultar (y, si le das permiso de escritura, cambiar) tus notas, carpetas y tareas. Las notas bloqueadas y la papelera nunca salen por ahí (ni siquiera cuántas notas bloqueadas hay), y desde ahí nada se borra para siempre: las notas y las tareas que borra van a «Eliminadas recientemente» (30 días), el título y el texto que reemplaza quedan como «Versión anterior» de la nota (⋮), y la foto de portada de una carpeta solo se cambia en el teléfono.
+- ✦ «Generar»: solo cuando tocas el botón, el texto que elegiste va a Arka en este mismo teléfono por IPC firmado. {app} no tiene modelos de IA ni claves; lo que haga Arka con él depende de cómo lo configures allí.
+- Opiniones y sugerencias (pantalla compartida de la familia; no envía nada por sí sola): {app} prepara el informe y tú eliges con qué aplicación enviarlo. Con «Agitar para reportar» se guarda una captura de la pantalla en la memoria temporal de la app; solo sale si tú la compartes.
 - Enlaces como «Calificarnos» o «Comentarios» abren tu navegador en un sitio de terceros, con su propia política.
 
 ## Menores de edad

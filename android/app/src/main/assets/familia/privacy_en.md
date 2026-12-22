@@ -4,8 +4,9 @@
 - {app}'s exception: what you take out of the app stays even if you uninstall it. That is the local backups you make in "Local backups" (a ZIP file wherever you choose), and the notes you share or save as text, PDF or picture. If you include locked notes in a backup, anyone who has that file can read them: the file is not encrypted.
 - The microphone is only used when you tap "Record", and the recording stays in the note. Text recognition of photos and dictation run on the phone.
 - We do not sell or share personal information.
-- MCP mode (off by default): only if you turn it on in Arka can an assistant on this same phone, connected through Gateway Hub, look at (and, if you give it write access, change) your notes, folders and tasks. Locked notes and the trash never leave that way, and nothing is deleted for good from there.
-- Feedback and suggestions: {app} prepares the report and you choose which app sends it. With "Shake to report" a screenshot is kept in the app's temporary storage; it only leaves the phone if you share it.
+- MCP mode (off by default): only if you turn it on in Arka can an assistant on this same phone, connected through Gateway Hub, look at (and, if you give it write access, change) your notes, folders and tasks. Locked notes and the trash never leave that way (not even how many locked notes there are), and nothing is deleted for good from there: notes and tasks it deletes go to "Recently deleted" (30 days), a title and text it replaces stay as the note's "Previous version" (⋮), and a folder's cover picture is only changed on the phone.
+- ✦ "Generate": only when you tap the button, the text you chose goes to Arka on this same phone over signed IPC. {app} has no AI models or keys; what Arka does with it depends on how you set it up there.
+- Feedback and suggestions (a screen shared by the family; it sends nothing on its own): {app} prepares the report and you choose which app sends it. With "Shake to report" a screenshot is kept in the app's temporary storage; it only leaves the phone if you share it.
 - Links such as "Rate us" or "Feedback" open your browser on a third-party site, with its own policy.
 
 ## Children

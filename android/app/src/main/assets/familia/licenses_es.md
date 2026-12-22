@@ -14,7 +14,7 @@ github.com/{repo}
 - Familia (Ajustes compartidos con Stone) — los autores de Stone.
 
 ## Otros términos
-- ML Kit Text Recognition (Google): se usa bajo los términos de ML Kit (developers.google.com/ml-kit/terms). Funciona en el teléfono; sus envíos de uso a Google están quitados de la app.
+- ML Kit Text Recognition (Google): se usa bajo los términos de ML Kit (developers.google.com/ml-kit/terms). Trae consigo componentes de Google Play services y de Firebase (por ejemplo, el transporte de datos y los componentes comunes), que se usan bajo esos mismos términos. Funciona en el teléfono; el permiso de internet que añade está quitado del manifiesto, así que no puede enviar nada.
 
 ## Hecho con lo que trae Android
 Los PDF e imágenes compartidos se dibujan con las herramientas de Android (PrintedPdfDocument y Canvas), y las grabaciones usan MediaRecorder y MediaPlayer: no hay bibliotecas añadidas para eso.

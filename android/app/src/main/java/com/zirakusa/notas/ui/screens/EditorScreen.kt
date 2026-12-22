@@ -81,7 +81,8 @@ fun stamp(millis: Long, pattern: String): String = Instant.ofEpochMilli(millis).
         when (state.takeStart()) {
             NotesState.Start.PICK_PHOTO -> platform.pickPhoto()
             NotesState.Start.TAKE_PHOTO -> platform.takePhoto()
-            NotesState.Start.RECORD -> panel = Panel.RECORD
+            // The voice widget or «Voz» only open the voice panel: nothing is recorded until the person taps «Grabar».
+            NotesState.Start.RECORD -> panel = Panel.VOICE
             null -> Unit
         }
     }

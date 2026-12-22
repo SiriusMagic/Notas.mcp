@@ -56,6 +56,7 @@ class MainActivity : FragmentActivity() {
         backups = BackupController(this, state)
         if (store.setting(WELCOMED) == null) {
             store.putSetting(WELCOMED, "1")
+            if (savedInstanceState == null) state.intro = true
             if (state.notes.isEmpty()) state.welcome(getString(R.string.welcome_title), getString(R.string.welcome_body))
         }
         McpMode.load(this)
@@ -109,6 +110,10 @@ class MainActivity : FragmentActivity() {
             }
             return
         }
+        if (intent.getBooleanExtra(EXTRA_ALL, false)) {
+            // «Ver todo» of the list widget: «Todas» (every note not locked, not deleted).
+            state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.NOTES; state.pick(com.zirakusa.notas.data.Section.All); return
+        }
         if (intent.hasExtra(EXTRA_TASKS)) {
             state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.TASKS
             tasks.refresh()
@@ -154,6 +159,7 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_TASKS = "tasks"
         const val EXTRA_NEW_TASK = "new_task"
         const val EXTRA_RECORD = "record"
+        const val EXTRA_ALL = "all_notes"
         private const val WELCOMED = "welcomed"
         const val FEEDBACK_URL = "https://github.com/SiriusMagic/Notas.mcp/issues"
     }

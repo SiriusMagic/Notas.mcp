@@ -130,10 +130,13 @@ class ReminderReceiver : BroadcastReceiver() {
             .setContentTitle(context.getString(if (kind == NotesState.NOTE) R.string.reminder_note else R.string.reminder_task))
             .setContentText(text)
             .setAutoCancel(true)
-            .setContentIntent(PendingIntent.getActivity(context, code, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        val openPending = PendingIntent.getActivity(context, code, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        builder.setContentIntent(openPending)
+            // Android shows three buttons: «Ver» opens the note (or «Tareas»); swiping the notification away dismisses it.
+            .addAction(0, context.getString(R.string.see), openPending)
             .addAction(0, context.getString(R.string.done), action(AlarmReminders.DONE))
             .addAction(0, context.getString(R.string.snooze), action(AlarmReminders.SNOOZE))
-            .addAction(0, context.getString(R.string.dismiss), action(AlarmReminders.DISMISS))
+            .setDeleteIntent(action(AlarmReminders.DISMISS))
         if (alarm) {
             val screen = Intent(context, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(AlarmReminders.EXTRA_KIND, kind).putExtra(AlarmReminders.EXTRA_ID, id).putExtra(AlarmReminders.EXTRA_TEXT, text)
