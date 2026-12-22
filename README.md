@@ -28,18 +28,26 @@ ChatGPT…) pueda **leer y escribir tus notas y tareas** por MCP, igual que Ston
   Android 12 o más nuevo— y transparencia).
 - **Compartir:** como texto, **PDF** o **imagen**, con vista previa, marca de agua opcional y «Guardar» donde elijas.
 - **Recordatorios:** con **repetición** (cada día, de lunes a viernes, semanal, cada dos semanas, mensual, anual) y estilo
-  **Aviso** o **Alarma** (pantalla completa con sonido, también con el teléfono bloqueado); acciones Hecho, Posponer 10 min y
-  Descartar. Resumen semanal opcional (lunes 9:00). Las tareas también repiten.
+  **Aviso** o **Alarma** (pantalla completa con sonido, también con el teléfono bloqueado); acciones Ver, Hecho y Posponer
+  10 min (deslizar la notificación la descarta). Resumen semanal opcional (lunes 9:00). Las tareas también repiten.
+- **Tareas:** secciones Vencidas, Hoy, Más tarde, Sin fecha y Completadas; buscador propio; seleccionar varias (pulsación
+  larga) para completarlas o eliminarlas; «Eliminadas recientemente» de tareas (30 días, restaurar o eliminar del todo
+  tras confirmar).
+- **Dibujo:** acero, lápiz, acuarela, marcador, borrador de píxel y borrador de trazo, con cinco grosores.
+- **Versión anterior** (⋮): lo que una IA reemplazó por MCP se puede traer de vuelta.
 - **Copias locales:** crear un archivo ZIP donde elijas (sin permiso de almacenamiento), enviarlo a otro teléfono,
   restaurar todo, una carpeta o las notas que elijas (no reemplaza nada) e importar archivos .txt y .md. Las notas
   bloqueadas solo entran si lo activas y el bloqueo del teléfono dice que sí.
 - **Mapa mental** de los títulos y líneas de una nota, **acciones sobre enlaces** (abrir, llamar, mensaje, añadir a
   contactos, copiar), **«Guardar como nota»** desde el texto seleccionado en otra app, enlaces `notas://lista`,
-  `notas://nueva` y `notas://nota/{id}`, nota de bienvenida y **dos paneles** en pantallas grandes.
-- Widgets: Nota (4×2, 2×2), Notas (4×2), Tareas (2×3) y **Nota de voz (2×2)**.
+  `notas://nueva` y `notas://nota/{id}`, páginas y nota de bienvenida, y **dos paneles** en pantallas grandes.
+- Widgets: Nota (4×2, 2×2), Notas (4×2, con «Ver todo»), Tareas (2×3) y **Nota de voz (2×2)**, que abre el panel de voz
+  (grabar empieza al tocar «Grabar»).
 - **Conexión IPC con Gateway Hub** (Ajustes): tu IA busca, lee y (si le das permiso) escribe tus notas, carpetas y tareas con
-  herramientas `notes_*`, `folders_*` y `tasks_*`; las bloqueadas y la papelera nunca salen.
-- Sin permiso de internet, anuncios, cuentas ni nube.
+  herramientas `notes_*`, `folders_*` y `tasks_*`; las bloqueadas y la papelera nunca salen, y desde ahí nada se borra para
+  siempre (las tareas van a su papelera y el texto reemplazado queda como versión anterior).
+- ✦ «Generar»: tras un toque, el texto elegido va a Arka en el mismo teléfono; Notas no tiene modelos ni claves de IA.
+- Sin permiso de internet, anuncios, cuentas ni nube. Licencia Apache 2.0 ([`LICENSE`](LICENSE)).
 
 APK: [`android/Notas-1.0.0.apk`](android/Notas-1.0.0.apk) (`com.zirakusa.notas`, 16 MB).
 

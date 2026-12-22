@@ -25,13 +25,29 @@
 - **Estilo:** papel (rayas, cuadros, puntos) y fondo propio con desenfoque (solo Android 12+) y transparencia.
 - **Compartir como PDF (A4) o imagen** con vista previa, marca de agua «Notas» opcional (Ajustes guarda la preferencia),
   compartir o guardar con el selector del sistema; si la nota es demasiado larga (más de 200 páginas o 30 000 px) lo dice.
-- **Recordatorios:** repetición, estilo Aviso/Alarma (pantalla completa, suena como mucho 1 minuto), acciones Hecho /
-  Posponer 10 min / Descartar, resumen semanal opcional, repetición también en tareas.
+- **Recordatorios:** repetición, estilo Aviso/Alarma (pantalla completa, suena como mucho 1 minuto), acciones de la
+  notificación Ver (abre la nota o Tareas) / Hecho / Posponer 10 min (Android muestra tres botones; deslizarla la
+  descarta), resumen semanal opcional, repetición también en tareas.
+- **Tareas:** secciones Vencidas / Hoy / Más tarde / Sin fecha / Completadas, buscador propio («Buscar en tareas»),
+  selección de varias con pulsación larga (completar o eliminar todas), y «Eliminadas recientemente» propia: eliminar una
+  tarea la guarda 30 días; desde ahí se restaura o se elimina definitivamente tras confirmar en un diálogo.
+- **Dibujo:** plumas acero, lápiz, acuarela y marcador, borrador de píxel y borrador de trazo (quita líneas enteras), cada
+  una con cinco grosores; deshacer también deshace lo borrado.
+- **Versión anterior (⋮):** si una IA reemplaza el título o el texto de una nota por MCP, lo que había se guarda; ⋮ ›
+  «Versión anterior» lo trae de vuelta (un paso de deshacer) y guarda lo actual en su lugar, así que nada se pierde.
 - **Copias locales:** ZIP con `notas.json` y los archivos; crear, enviar, restaurar todo/carpeta/notas (sin duplicar las
   que ya están, sin recordatorios pasados) e importar .txt/.md. La papelera nunca va; las bloqueadas, solo si lo activas
   tras el bloqueo del teléfono (aviso: dentro del archivo se pueden leer).
 - **Más:** mapa mental (solo ver), acciones sobre teléfonos, correos y webs, «Guardar como nota» (texto de otra app),
-  enlaces `notas://`, widget «Nota de voz», nota de bienvenida, dos paneles desde 840 dp de ancho.
+  enlaces `notas://`, widget «Nota de voz», páginas de bienvenida (tres, con «Saltar») y nota de bienvenida en el primer
+  uso, «Ver todo» en el widget «Lista de notas» (abre «Todas»), dos paneles desde 840 dp de ancho.
+- **Grabar nunca empieza solo:** el widget «Nota de voz» y «Nota de voz» del «+» abren el panel de voz; el micrófono solo
+  se enciende al tocar «Grabar» (probado).
+- **✦ «Generar / Regenerar»** (ya estaba en 0.11.1, se mantiene): solo cuando la persona toca, el texto elegido va a Arka
+  en el mismo teléfono por IPC firmado (`familia` › hub). Notas no tiene modelos ni claves; la nota solo cambia con
+  «Aceptar y reemplazar» o «Insertar debajo».
+- **«Opiniones y sugerencias» y «Calificarnos»** son pantallas compartidas de la familia que no envían nada por sí solas:
+  preparan el texto o abren el navegador, y la persona elige con qué app enviarlo.
 
 ### Herramientas MCP nuevas (y su frase en Arka)
 | Herramienta | Acceso | Frase en Arka |
@@ -48,6 +64,14 @@
 | `folders_reorder` | escritura | «Pon la carpeta Trabajo la primera» |
 | `notes_folders` con posición y portada | lectura | «¿Qué carpetas tengo?» |
 
+Cambios de seguridad en herramientas que ya estaban:
+| Herramienta | Qué cambia | Frase en Arka |
+|---|---|---|
+| `tasks_delete` | ya no borra: manda la tarea a «Eliminadas recientemente» de Tareas (30 días); solo se borra del todo en el teléfono, tras confirmar | «Borra la tarea de comprar cable» |
+| `notes_update` | al reemplazar título o texto guarda la «Versión anterior» (responde `previous_version_kept`); añadir con `append` no la toca | «Cambia el texto de la nota de la compra por…» |
+| `folders_set_cover` | si la carpeta tiene una imagen de portada responde `ON_PHONE` y no la toca: la imagen solo se cambia en el teléfono | «Ponle portada verde a la carpeta Obra» |
+| `notes_backup_info` | ya no dice cuántas notas bloqueadas hay | «¿Cuándo hice la última copia de Notas?» |
+
 Funciones sin herramienta (motivo):
 - Grabar audio, alarma a pantalla completa, compartir como PDF/imagen, guardar archivos, recortar o dibujar fotos, fondo
   propio: necesitan el micrófono, la pantalla o el selector de archivos del teléfono con la persona delante.
@@ -58,7 +82,13 @@ Funciones sin herramienta (motivo):
 - Orden de la lista, historial de búsqueda, tarjetas de colores, marca de agua, resumen semanal, dos paneles, mapa
   mental, acciones sobre enlaces, plantillas, «Guardar como nota», enlaces `notas://`, widget de voz y bienvenida: son de
   la pantalla o de otras apps; no cambian datos que la IA necesite.
-- Nada se borra para siempre desde MCP; las notas bloqueadas y la papelera siguen sin salir.
+- Secciones, buscador y selección de Tareas, plumas y grosores, acción «Ver», páginas de bienvenida y «Ver todo» del
+  widget: son de la pantalla, la notificación o el escritorio; los datos que tocan ya tienen herramienta (`tasks_list`,
+  `tasks_complete`, `tasks_delete`, `notes_list`).
+- Restaurar de «Eliminadas recientemente» (notas o tareas) y «Versión anterior»: la papelera y las versiones guardadas no
+  salen por MCP (regla de la app), así que se hacen en el teléfono.
+- Nada se borra para siempre desde MCP: notas y tareas van a su papelera, el texto reemplazado queda como versión
+  anterior y una portada con imagen no se toca. Las notas bloqueadas y la papelera siguen sin salir, tampoco su número.
 
 ### Permisos
 - Nuevos: `RECORD_AUDIO` (solo al tocar «Grabar», tras explicar), `USE_FULL_SCREEN_INTENT` (estilo Alarma; en Android 14+
@@ -75,7 +105,12 @@ Funciones sin herramienta (motivo):
   borran al desinstalarla; dentro de una copia las notas bloqueadas se pueden leer; se añaden Coil, Biometric,
   ExifInterface y ML Kit (con sus propios términos). `mcp = false` en `FamiliaApp`: las líneas «[mcp]» compartidas hablan
   del relay y OkHttp, que Notas no tiene. PDF e imágenes se hacen con Android (sin bibliotecas nuevas).
-- Base de datos versión 3 (columnas nuevas, con `onUpgrade` probado).
+- Base de datos versión 4: la 3 trae las columnas nuevas; la 4 añade la papelera de tareas (`tasks.deleted_at`) y la
+  tabla `note_versions` (una versión anterior por nota). Las dos con `onUpgrade` probado.
+- Restaurar una copia lee `notas.json` como mucho hasta 50 MB; si pasa, lo dice («La copia es demasiado grande») en vez de
+  llenar la memoria.
+- Archivo `LICENSE` (Apache 2.0) en la raíz. En licencias se nombran los componentes de Google Play services y Firebase
+  que trae ML Kit, bajo los términos de ML Kit.
 
 # Notas 0.11.1: estados y errores
 
