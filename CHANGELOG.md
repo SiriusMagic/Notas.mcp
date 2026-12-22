@@ -33,8 +33,9 @@
   tarea la guarda 30 días; desde ahí se restaura o se elimina definitivamente tras confirmar en un diálogo.
 - **Dibujo:** plumas acero, lápiz, acuarela y marcador, borrador de píxel y borrador de trazo (quita líneas enteras), cada
   una con cinco grosores; deshacer también deshace lo borrado.
-- **Versión anterior (⋮):** si una IA reemplaza el título o el texto de una nota por MCP, lo que había se guarda (si
-  reemplaza varias veces seguidas, se guarda lo que había antes del primer reemplazo); ⋮ ›
+- **Versión anterior (⋮):** si Arka reemplaza el título o el texto de una nota por MCP, el título y el texto reemplazados
+  se guardan (solo la última versión; si reemplaza varias veces seguidas, se conserva la tuya, la de antes del primer
+  reemplazo); ⋮ ›
   «Versión anterior» lo trae de vuelta (un paso de deshacer) y guarda lo actual en su lugar, así que nada se pierde.
 - **Copias locales:** ZIP con `notas.json` y los archivos; crear, enviar, restaurar todo/carpeta/notas (sin duplicar las
   que ya están, sin recordatorios pasados) e importar .txt/.md. La papelera nunca va; las bloqueadas, solo si lo activas
@@ -88,8 +89,9 @@ Funciones sin herramienta (motivo):
   `tasks_complete`, `tasks_delete`, `notes_list`).
 - Restaurar de «Eliminadas recientemente» (notas o tareas) y «Versión anterior»: la papelera y las versiones guardadas no
   salen por MCP (regla de la app), así que se hacen en el teléfono.
-- Nada se borra para siempre desde MCP: notas y tareas van a su papelera, el texto reemplazado queda como versión
-  anterior y una portada con imagen no se toca. Las notas bloqueadas y la papelera siguen sin salir, tampoco su número.
+- Desde Arka nada se borra para siempre: lo borrado (notas y tareas) va a la papelera 30 días; si Arka reemplaza el
+  título o el texto de una nota se guarda una versión anterior (solo la última; la tuya se conserva aunque Arka reemplace
+  varias veces seguidas), y una portada con imagen no se toca. Las notas bloqueadas y la papelera siguen sin salir, tampoco su número.
 
 ### Permisos
 - Nuevos: `RECORD_AUDIO` (solo al tocar «Grabar», tras explicar), `USE_FULL_SCREEN_INTENT` (estilo Alarma; en Android 14+

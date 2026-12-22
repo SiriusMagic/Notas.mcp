@@ -21,7 +21,8 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 
 /**
- * Nothing is deleted for good through MCP: tasks go to their trash, replaced texts stay as the note's previous version, a
+ * Nothing is deleted for good through MCP: notes and tasks go to their trash for 30 days; a replaced title and text stay
+ * as the note's previous version (only the latest one, but the person's own text survives several AI replaces in a row); a
  * cover picture is only changed on the phone, and nothing about locked notes leaves (not even how many there are).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -54,7 +55,8 @@ class McpSafetyTest {
     @Test fun toolListSaysWhatHappens() {
         val tools = rpc(writer, "tools/list").getJSONArray("tools").toString()
         assertTrue(tools.contains("Eliminadas recientemente")); assertTrue(tools.contains("previous version"))
-        assertTrue(rpc(writer, "initialize").getString("instructions").contains("Nothing is deleted for good"))
+        val instructions = rpc(writer, "initialize").getString("instructions")
+        assertTrue(instructions.contains("Nothing is deleted for good")); assertTrue(instructions.contains("only the latest one"))
     }
 
     @Test fun taskDeleteGoesToItsTrash() {
