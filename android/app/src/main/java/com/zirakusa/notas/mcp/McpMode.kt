@@ -30,7 +30,7 @@ object McpMode {
         prefs = p
         // The old Modo MCP kept a hub token, the relay key and the device id here: gone with it.
         p.edit { listOf("arka", "relay", "device", "redirect", "tokens", "enabled").forEach(::remove) }
-        data = StoreData(SqlNoteStore(app)) { Handler(Looper.getMainLooper()).post { onChanged() } }
+        data = StoreData(SqlNoteStore(app), com.zirakusa.notas.AlarmReminders(app)) { Handler(Looper.getMainLooper()).post { onChanged() } }
     }
 
     private var data: NotesData? = null
@@ -45,8 +45,10 @@ object McpMode {
 
 }
 
-/** The real notes for the tools: the phone's database; every change is announced through [changed]. */
-class StoreData(private val store: NoteStore, private val changed: () -> Unit = {}) : NotesData {
+/** The real notes for the tools: the phone's database and alarms; every change is announced through [changed]. */
+class StoreData(private val store: NoteStore, private val alarms: com.zirakusa.notas.ui.ReminderScheduler? = null,
+    private val changed: () -> Unit = {}) : NotesData {
+    constructor(store: NoteStore, changed: () -> Unit) : this(store, null, changed)
     override fun notes(): List<Note> = store.notes()
     override fun folders(): List<Folder> = store.folders()
     override fun tasks(): List<Task> = store.tasks()
@@ -54,4 +56,12 @@ class StoreData(private val store: NoteStore, private val changed: () -> Unit = 
     override fun addFolder(name: String) = store.addFolder(name).also { changed() }
     override fun saveTask(task: Task) = store.saveTask(task).also { changed() }
     override fun deleteTask(id: Long) { store.deleteTask(id); changed() }
+    override fun attachments(noteId: Long) = store.attachments(noteId)
+    override fun saveFolder(folder: Folder) { store.saveFolder(folder); changed() }
+    override fun reorderFolders(ids: List<Long>) { store.reorderFolders(ids); changed() }
+    override fun schedule(kind: String, id: Long, at: Long?, text: String) {
+        val a = alarms ?: return
+        if (at == null) a.cancel(kind, id) else a.set(kind, id, at, text)
+    }
+    override fun lastBackup(): Pair<Long, Long>? = com.zirakusa.notas.data.BackupInfo.read(store)
 }

@@ -19,16 +19,77 @@ object NotesRules {
         is Section.InFolder -> note.deletedAt == null && !note.locked && note.folderId == section.id
     }
 
-    /** The notes of [section] that match [query]: pinned first, then newest (by last edit, or by deletion in the trash). */
-    fun visible(notes: List<Note>, section: Section, query: String = ""): List<Note> =
-        notes.filter { inSection(it, section) && matches(it.title + " " + it.body, query) }.sortedWith(
+    /**
+     * The notes of [section] that match [query]: pinned first, then by [sort] — newest edit (default), newest created,
+     * or the nearest reminder first (notes without one after them, newest edit first). The trash: last deleted first.
+     */
+    fun visible(notes: List<Note>, section: Section, query: String = "", sort: NoteSort = NoteSort.EDITED): List<Note> =
+        notes.filter { inSection(it, section) && matches(it.title + " " + TextEdits.stripStyles(it.body), query) }.sortedWith(
             if (section == Section.Trash) compareByDescending { it.deletedAt ?: 0 }
-            else compareByDescending<Note> { it.pinned }.thenByDescending { it.updatedAt }
+            else when (sort) {
+                NoteSort.EDITED -> compareByDescending<Note> { it.pinned }.thenByDescending { it.updatedAt }
+                NoteSort.CREATED -> compareByDescending<Note> { it.pinned }.thenByDescending { it.createdAt }
+                NoteSort.REMINDER -> compareByDescending<Note> { it.pinned }.thenBy { it.remindAt == null }.thenBy { it.remindAt ?: 0 }
+                    .thenByDescending { it.updatedAt }
+            }
         )
 
-    /** Tasks that match [query]: pending first (newest first), then the done ones (last done first). */
-    fun visibleTasks(tasks: List<Task>, query: String = ""): List<Task> =
-        tasks.filter { matches(it.text, query) }.sortedWith(compareBy<Task> { it.done }.thenByDescending { if (it.done) it.updatedAt else it.createdAt })
+    /**
+     * Tasks that match [query]: pending first, then the done ones (last done first). Pending ones newest first, or with
+     * [TaskSort.REMINDER] the nearest reminder first (those without one after them).
+     */
+    fun visibleTasks(tasks: List<Task>, query: String = "", sort: TaskSort = TaskSort.RECENT): List<Task> =
+        tasks.filter { matches(it.text, query) }.sortedWith(when (sort) {
+            TaskSort.RECENT -> compareBy<Task> { it.done }.thenByDescending { if (it.done) it.updatedAt else it.createdAt }
+            TaskSort.REMINDER -> compareBy<Task> { it.done }.thenBy { it.done || it.remindAt == null }.thenBy { if (it.done) 0 else it.remindAt ?: 0 }
+                .thenByDescending { if (it.done) it.updatedAt else it.createdAt }
+        })
+
+    /** Headers of the list: fixed ones, then «Reciente» (today), «Últimos 7 días», «Últimos 30 días» and one per month. */
+    sealed interface Group {
+        data object Pinned : Group
+        data object Recent : Group
+        data object Week : Group
+        data object Month : Group
+        data class InMonth(val year: Int, val month: Int) : Group
+    }
+
+    /** The group of [note] by its date (edit or creation, as the list is sorted). */
+    fun groupOf(note: Note, now: Long, sort: NoteSort, zone: ZoneId = ZoneId.systemDefault()): Group {
+        if (note.pinned) return Group.Pinned
+        val at = if (sort == NoteSort.CREATED) note.createdAt else note.updatedAt
+        val day = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val days = java.time.temporal.ChronoUnit.DAYS.between(day, today)
+        return when {
+            days <= 0 -> Group.Recent
+            days < 7 -> Group.Week
+            days < 30 -> Group.Month
+            else -> Group.InMonth(day.year, day.monthValue)
+        }
+    }
+
+    /** The sorted notes cut into groups (in order); with the reminder sort or in the trash there are no groups. */
+    fun grouped(notes: List<Note>, now: Long, sort: NoteSort, zone: ZoneId = ZoneId.systemDefault()): List<Pair<Group?, List<Note>>> {
+        if (sort == NoteSort.REMINDER || notes.isEmpty()) return listOf(null to notes)
+        val out = mutableListOf<Pair<Group?, MutableList<Note>>>()
+        notes.forEach { n ->
+            val g = groupOf(n, now, sort, zone)
+            if (out.lastOrNull()?.first == g) out.last().second.add(n) else out.add(g to mutableListOf(n))
+        }
+        return out
+    }
+
+    /** «N palabras»: words of the title and the text without marks (a word has at least one letter or digit). */
+    fun words(title: String, body: String): Int =
+        TextEdits.plain("$title\n$body").split(Regex("\\s+")).count { w -> w.any { it.isLetterOrDigit() } }
+
+    /** Ticked and total boxes of the note's checklist, for «2/5» on its card; null without boxes. */
+    fun progress(body: String): Pair<Int, Int>? {
+        val marks = body.lines().map { TextEdits.markOf(it) }
+        val total = marks.count { it == TextEdits.UNCHECKED || it == TextEdits.CHECKED }
+        return if (total == 0) null else marks.count { it == TextEdits.CHECKED } to total
+    }
 
     /** Every word of [query] is in [text], ignoring case and accents. */
     fun matches(text: String, query: String): Boolean {

@@ -41,4 +41,36 @@ class MigrationTest {
         assertTrue(!file.exists())                                   // the photo goes with the note
         store.deleteAttachment(999)                                  // not found: nothing happens
     }
+
+    /** Notes from 0.11.1 (database version 2) keep everything and get repeat, paper, covers and recording length. */
+    @Test fun version2GainsTheNewColumns() {
+        val path = context.getDatabasePath("v2.db").apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            db.execSQL("CREATE TABLE folders (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL, folder_id INTEGER, locked INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, color INTEGER NOT NULL DEFAULT 0, remind_at INTEGER)")
+            db.execSQL("CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, remind_at INTEGER)")
+            db.execSQL("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE attachments (id INTEGER PRIMARY KEY AUTOINCREMENT, note_id INTEGER NOT NULL, kind TEXT NOT NULL, file TEXT NOT NULL, created_at INTEGER NOT NULL)")
+            db.execSQL("INSERT INTO folders (name) VALUES ('Obra')")
+            db.execSQL("INSERT INTO notes (title, body, folder_id, color, remind_at, created_at, updated_at) VALUES ('Hh', 'Cajetines', 1, 5, 99, 1, 2)")
+            db.execSQL("INSERT INTO tasks (text, created_at, updated_at) VALUES ('Cable 8', 1, 1)")
+            db.execSQL("INSERT INTO attachments (note_id, kind, file, created_at) VALUES (1, 'PHOTO', 'a.jpg', 1)")
+            db.version = 2
+        }
+        val store = SqlNoteStore(context, "v2.db")
+        val note = store.notes().single()
+        assertEquals(5, note.color); assertEquals(99L, note.remindAt)
+        assertEquals(com.zirakusa.notas.data.Repeat.ONCE, note.repeat); assertEquals(com.zirakusa.notas.data.Paper.NONE, note.paper)
+        assertEquals(0, store.folders().single().cover)
+        assertEquals(0L, store.attachments(note.id).single().durationMs)
+        assertEquals(com.zirakusa.notas.data.Repeat.ONCE, store.tasks().single().repeat)
+        val second = store.addFolder("Casa")
+        store.reorderFolders(listOf(second))
+        assertEquals(listOf("Casa", "Obra"), store.folders().map { it.name })
+        store.saveFolder(store.folders().first().copy(cover = 4))
+        assertEquals(4, store.folders().first().cover)
+        store.save(note.copy(repeat = com.zirakusa.notas.data.Repeat.MONTHLY, alarm = true, paper = com.zirakusa.notas.data.Paper.DOTS, backdrop = "b.jpg", backdropBlur = 30))
+        val back = store.notes().single()
+        assertEquals(com.zirakusa.notas.data.Repeat.MONTHLY, back.repeat); assertTrue(back.alarm); assertEquals(30, back.backdropBlur)
+    }
 }
