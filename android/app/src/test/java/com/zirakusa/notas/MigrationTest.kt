@@ -95,6 +95,9 @@ class MigrationTest {
         store.keepPrevious(com.zirakusa.notas.data.PreviousVersion(note.id, "Hh", "viejo", 9))
         store.keepPrevious(com.zirakusa.notas.data.PreviousVersion(note.id, "Hh", "otro", 10))     // only the last one is kept
         assertEquals("otro", store.previousVersion(note.id)!!.body)
+        assertEquals(0L, store.previousVersion(note.id)!!.aiAt)
+        store.keepPrevious(com.zirakusa.notas.data.PreviousVersion(note.id, "Hh", "otro", 10, aiAt = 77))
+        assertEquals(77L, store.previousVersion(note.id)!!.aiAt)
         store.deleteForever(listOf(note.id))
         assertNull(store.previousVersion(note.id))                                                   // goes with the note
     }

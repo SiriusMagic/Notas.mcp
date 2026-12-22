@@ -105,7 +105,8 @@ class McpNewToolsTest {
         assertTrue(none.isNull("last_backup"))
         assertEquals(2, none.getInt("notes")); assertFalse(none.has("locked_notes")); assertEquals(1, none.getInt("attachments"))
         BackupInfo.write(store, now, 2048)
-        assertEquals(2048, ok(reader, "notes_backup_info").getLong("last_backup_bytes"))
+        val after = ok(reader, "notes_backup_info")
+        assertFalse(after.isNull("last_backup")); assertFalse(after.has("last_backup_bytes"))   // the size could hint at locked notes
         assertEquals("BAD_ARGUMENT", code(reader, "notes_backup_info", JSONObject().put("path", "/sdcard")))
     }
 

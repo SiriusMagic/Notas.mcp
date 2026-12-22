@@ -387,4 +387,5 @@
     <string name="intro_tasks_text">Desliza a «Tareas» para apuntar lo pendiente y que el teléfono te avise.</string>
     <string name="intro_private_title">Todo queda en tu teléfono</string>
     <string name="intro_private_text">Sin cuentas, sin nube y sin internet. Las notas bloqueadas piden el bloqueo del teléfono.</string>
+    <string name="backup_files_too_big">La copia es demasiado grande (sus archivos pasan de 2 GB).</string>
 </resources>

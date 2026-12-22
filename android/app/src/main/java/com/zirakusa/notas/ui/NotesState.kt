@@ -226,6 +226,17 @@ class NotesState(
         } else persist(e)
     }
 
+    /**
+     * Another app or a widget asks for something (text to keep, the voice panel, a link): the open note is kept as it is
+     * written. A note the person emptied is never deleted here (it keeps its last saved text); a new empty one is dropped.
+     */
+    fun closeForIntent() {
+        val e = editing ?: return
+        editing = null
+        if (e.readOnly || isEmpty(e)) { reload(); return }
+        persist(e)
+    }
+
     /** Keeps what is written without leaving the editor (✓, or the app goes to the background). */
     fun saveOpen() {
         val e = editing ?: return

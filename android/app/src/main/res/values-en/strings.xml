@@ -380,4 +380,5 @@
     <string name="intro_tasks_text">Swipe to «Tasks» to jot down what is pending and let the phone remind you.</string>
     <string name="intro_private_title">Everything stays on your phone</string>
     <string name="intro_private_text">No accounts, no cloud and no internet. Locked notes ask for the phone\'s lock.</string>
+    <string name="backup_files_too_big">The backup is too big (its files are over 2 GB).</string>
 </resources>

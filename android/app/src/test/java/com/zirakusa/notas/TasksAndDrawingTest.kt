@@ -96,6 +96,22 @@ class TasksAndDrawingTest {
         assertTrue(Strokes.erased(strokes, floatArrayOf(10f, 25f), 4f).isEmpty())
     }
 
+    /** «Guardar como nota», the voice widget or a link arrive while a note is open and emptied: it is kept, never deleted. */
+    @Test fun externalIntentNeverDeletesAnEmptiedNote() {
+        val id = store.save(Note(title = "Hh", body = "Cajetines", createdAt = 1, updatedAt = 1))
+        val state = NotesState(store, { now })
+        state.open(state.notes.single())
+        state.editing!!.change(com.zirakusa.notas.ui.Draft("", ""))
+        state.closeForIntent()
+        assertNull(state.editing)
+        assertEquals("Hh" to "Cajetines", store.notes().single { it.id == id }.let { it.title to it.body })
+        state.open(state.notes.single()); state.editing!!.change(com.zirakusa.notas.ui.Draft("Hh", "Cajetines y spray"))
+        state.closeForIntent()
+        assertEquals("Cajetines y spray", store.notes().single().body)                  // what is written is kept
+        state.newNote(); state.closeForIntent()
+        assertEquals(1, store.notes().size)                                              // a new empty one is just dropped
+    }
+
     @Test fun previousVersionComesBackAndNothingIsLost() {
         val id = store.save(Note(title = "Obra", body = "Nuevo", createdAt = 1, updatedAt = 1))
         store.keepPrevious(PreviousVersion(id, "Hh", "Cajetines", 5))

@@ -34,5 +34,19 @@ class BackupLimitsTest {
         }.toByteArray()
         val e = assertThrows(Backup.Invalid::class.java) { BackupFiles.read(ByteArrayInputStream(zip), tmp.newFolder("in")) }
         assertEquals("notas.json too big", e.message)
+        assertEquals(BackupFiles.Problem.JSON_TOO_BIG, BackupFiles.problem(e))
+    }
+
+    @Test fun tooManyAttachmentBytesHaveTheirOwnMessage() {
+        val zip = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use { z ->
+                z.putNextEntry(ZipEntry(Backup.JSON_NAME)); z.write("{}".toByteArray()); z.closeEntry()
+                z.putNextEntry(ZipEntry(Backup.FILES_DIR + "a.jpg")); z.write(ByteArray(2000)); z.closeEntry()
+            }
+        }.toByteArray()
+        val e = assertThrows(Backup.Invalid::class.java) { BackupFiles.read(ByteArrayInputStream(zip), tmp.newFolder("cap"), maxBytes = 1000) }
+        assertEquals(BackupFiles.Problem.FILES_TOO_BIG, BackupFiles.problem(e))
+        assertEquals(BackupFiles.Problem.UNREADABLE, BackupFiles.problem(Backup.Invalid("no notas.json")))
+        assertEquals(BackupFiles.Problem.UNREADABLE, BackupFiles.problem(java.io.IOException()))
     }
 }

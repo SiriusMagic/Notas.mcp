@@ -73,7 +73,11 @@ class BackupController(private val activity: FragmentActivity, private val state
             runCatching { activity.contentResolver.openInputStream(uri)?.use { BackupFiles.read(it, tmp) } }
         }
         val c = r.getOrNull()
-        if (c == null) toast(if ((r.exceptionOrNull() as? Backup.Invalid)?.message == "notas.json too big") R.string.backup_too_big else R.string.backup_failed)
+        if (c == null) toast(when (BackupFiles.problem(r.exceptionOrNull())) {
+            BackupFiles.Problem.JSON_TOO_BIG -> R.string.backup_too_big
+            BackupFiles.Problem.FILES_TOO_BIG -> R.string.backup_files_too_big
+            BackupFiles.Problem.UNREADABLE -> R.string.backup_failed
+        })
         else state.restoring = c
     }
 

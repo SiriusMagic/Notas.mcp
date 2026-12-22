@@ -72,6 +72,7 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
      * 2 → 3 (Notas 1.0.0): reminder repeat and style, paper and own background of notes; folder order and cover; task
      * repeat; length of voice recordings.
      * 3 → 4 (Notas 1.0.0, fix): tasks' trash and the notes' «Versión anterior» (kept when an AI replaces a text).
+     * 4 → 5 (Notas 1.0.0, fix): when the AI last changed the note, so consecutive AI replaces keep the person's text.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
@@ -102,6 +103,7 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
             db.execSQL("ALTER TABLE tasks ADD COLUMN deleted_at INTEGER")
             db.execSQL("CREATE TABLE note_versions (note_id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, saved_at INTEGER NOT NULL)")
         }
+        if (oldVersion < 5) db.execSQL("ALTER TABLE note_versions ADD COLUMN ai_at INTEGER NOT NULL DEFAULT 0")
     }
 
     override fun notes(): List<Note> = readableDatabase.query("notes", null, null, null, null, null, "updated_at DESC").use { c ->
@@ -193,12 +195,12 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
     override fun previousVersion(noteId: Long): PreviousVersion? =
         readableDatabase.query("note_versions", null, "note_id = ?", arrayOf(noteId.toString()), null, null, null).use { c ->
             if (c.moveToFirst()) PreviousVersion(noteId, c.getString(c.getColumnIndexOrThrow("title")), c.getString(c.getColumnIndexOrThrow("body")),
-                c.long("saved_at")) else null
+                c.long("saved_at"), c.long("ai_at")) else null
         }
 
     override fun keepPrevious(version: PreviousVersion) {
         writableDatabase.insertWithOnConflict("note_versions", null, ContentValues().apply {
-            put("note_id", version.noteId); put("title", version.title); put("body", version.body); put("saved_at", version.savedAt)
+            put("note_id", version.noteId); put("title", version.title); put("body", version.body); put("saved_at", version.savedAt); put("ai_at", version.aiAt)
         }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
@@ -263,5 +265,5 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
         backdropBlur = long("backdrop_blur").toInt(), backdropFade = long("backdrop_fade").toInt(),
     )
 
-    private companion object { const val VERSION = 4 }
+    private companion object { const val VERSION = 5 }
 }

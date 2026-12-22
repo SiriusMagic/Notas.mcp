@@ -28,6 +28,7 @@ interface NotesData {
     fun trashTask(task: Task) { saveTask(task.copy(deletedAt = now(), remindAt = null)) }
     /** Keeps the note's title and text before an AI replaces them («Versión anterior», restorable from ⋮ on the phone). */
     fun keepPrevious(version: PreviousVersion) = Unit
+    fun previousVersion(noteId: Long): PreviousVersion? = null
     fun attachments(noteId: Long): List<Attachment> = emptyList()
     fun saveFolder(folder: Folder) = Unit
     fun reorderFolders(ids: List<Long>) = Unit
@@ -84,7 +85,7 @@ object NotesTools {
                 "sort" to str("recent (newest first, default) or reminder (nearest reminder first)."))),
         Tool("notes_audio_list", "List a note's voice recordings: id, length in seconds and when it was recorded. The audio itself " +
             "stays on the phone.", false, schema(ID, required = listOf("id"))),
-        Tool("notes_backup_info", "When the last local backup was made, its size, and what a new backup would hold (notes, folders, " +
+        Tool("notes_backup_info", "When the last local backup was made, and what a new backup would hold (notes, folders, " +
             "tasks, attachments; locked notes only if the person unlocks them). Backups are made and restored on the phone.", false, schema()),
         Tool("notes_create", "Create a note. Give a title, a text or both. Marks: '# ' heading, **bold**, '☐ ' checkbox, '• ' bullet.", true,
             schema("title" to str("Title (up to $TITLE_MAX characters)."), "body" to str("Text (up to $BODY_MAX characters)."),
@@ -154,7 +155,8 @@ object NotesTools {
                 val notes = data.notes().filter { it.deletedAt == null }
                 val open = notes.filter { !it.locked }
                 val last = data.lastBackup()
-                JSONObject().put("last_backup", last?.let { iso(it.first) } ?: JSONObject.NULL).put("last_backup_bytes", last?.second ?: JSONObject.NULL)
+                // No size: a backup may hold locked notes, and its size would hint at them.
+                JSONObject().put("last_backup", last?.let { iso(it.first) } ?: JSONObject.NULL)
                     .put("notes", open.size).put("folders", data.folders().size)
                     .put("tasks", data.tasks().size).put("attachments", open.sumOf { data.attachments(it.id).size })
             }
@@ -177,15 +179,27 @@ object NotesTools {
                 if (newBody.length > BODY_MAX) throw ToolFailure("TOO_LONG", "The text would pass $BODY_MAX characters.")
                 val next = n.copy(title = title ?: n.title, body = newBody, updatedAt = data.now())
                 if (NotesRules.isEmpty(next.title, next.body)) throw ToolFailure("BAD_ARGUMENT", "A note cannot be left empty; use notes_delete.")
-                // Replacing (not only appending) keeps what was there, so the person can bring it back on the phone.
-                if (title != null && title != n.title || body != null && body != n.body) data.keepPrevious(PreviousVersion(n.id, n.title, n.body, data.now()))
-                data.saveNote(next); full(next, data.folders()).put("previous_version_kept", title != null && title != n.title || body != null && body != n.body)
+                // Replacing (not only appending) keeps what was there, so the person can bring it back on the phone. If the AI
+                // already replaced it and the person has not edited since, the version from before the first replace stays.
+                val replaces = title != null && title != n.title || body != null && body != n.body
+                val prev = data.previousVersion(n.id)
+                val aiWasLast = prev != null && prev.aiAt == n.updatedAt
+                if (replaces && !aiWasLast) data.keepPrevious(PreviousVersion(n.id, n.title, n.body, data.now(), next.updatedAt))
+                else if (aiWasLast) data.keepPrevious(prev.copy(aiAt = next.updatedAt))
+                data.saveNote(next); full(next, data.folders()).put("previous_version_kept", replaces)
             }
-            "notes_move" -> { val n = note(data, args).copy(folderId = folder(data, args), updatedAt = data.now()); data.saveNote(n); full(n, data.folders()) }
+            "notes_move" -> {
+                val before = note(data, args)
+                val n = before.copy(folderId = folder(data, args), updatedAt = data.now())
+                // Still the AI's change: a kept version stays the person's.
+                data.previousVersion(n.id)?.takeIf { it.aiAt == before.updatedAt }?.let { data.keepPrevious(it.copy(aiAt = n.updatedAt)) }
+                data.saveNote(n); full(n, data.folders())
+            }
             "notes_pin" -> { val n = note(data, args).copy(pinned = flag(args, "pinned")); data.saveNote(n); full(n, data.folders()) }
             "notes_delete" -> {
                 val n = note(data, args)
                 data.saveNote(n.copy(deletedAt = data.now(), remindAt = null))
+                data.schedule(NOTE, n.id, null, NotesRules.displayTitle(n))
                 JSONObject().put("deleted", n.id).put("restorable_days", NotesRules.TRASH_DAYS)
             }
             "folders_create" -> {

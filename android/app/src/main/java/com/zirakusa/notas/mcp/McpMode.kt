@@ -56,6 +56,7 @@ class StoreData(private val store: NoteStore, private val alarms: com.zirakusa.n
     override fun addFolder(name: String) = store.addFolder(name).also { changed() }
     override fun saveTask(task: Task) = store.saveTask(task).also { changed() }
     override fun keepPrevious(version: com.zirakusa.notas.data.PreviousVersion) = store.keepPrevious(version)
+    override fun previousVersion(noteId: Long) = store.previousVersion(noteId)
     override fun attachments(noteId: Long) = store.attachments(noteId)
     override fun saveFolder(folder: Folder) { store.saveFolder(folder); changed() }
     override fun reorderFolders(ids: List<Long>) { store.reorderFolders(ids); changed() }

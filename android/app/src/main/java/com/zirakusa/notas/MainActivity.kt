@@ -96,12 +96,12 @@ class MainActivity : FragmentActivity() {
     private fun handle(intent: Intent) {
         if (intent.action == Intent.ACTION_PROCESS_TEXT) {
             val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.take(100_000).orEmpty()
-            if (text.isNotBlank()) { state.closeEditor(); state.newNoteWith("", text) }
+            if (text.isNotBlank()) { state.closeForIntent(); state.newNoteWith("", text) }
             return
         }
-        if (intent.getBooleanExtra(EXTRA_RECORD, false)) { state.closeEditor(); state.newNoteStarting(NotesState.Start.RECORD); return }
+        if (intent.getBooleanExtra(EXTRA_RECORD, false)) { state.closeForIntent(); state.newNoteStarting(NotesState.Start.RECORD); return }
         intent.data?.takeIf { it.scheme == "notas" }?.let { uri ->
-            state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.NOTES
+            state.closeForIntent(); state.page = Page.MAIN; state.tab = Tab.NOTES
             when (uri.host) {
                 "nueva" -> state.newNote()
                 "nota" -> uri.lastPathSegment?.toLongOrNull()?.let { id ->
@@ -112,17 +112,17 @@ class MainActivity : FragmentActivity() {
         }
         if (intent.getBooleanExtra(EXTRA_ALL, false)) {
             // «Ver todo» of the list widget: «Todas» (every note not locked, not deleted).
-            state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.NOTES; state.pick(com.zirakusa.notas.data.Section.All); return
+            state.closeForIntent(); state.page = Page.MAIN; state.tab = Tab.NOTES; state.pick(com.zirakusa.notas.data.Section.All); return
         }
         if (intent.hasExtra(EXTRA_TASKS)) {
-            state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.TASKS
+            state.closeForIntent(); state.page = Page.MAIN; state.tab = Tab.TASKS
             tasks.refresh()
             if (intent.getBooleanExtra(EXTRA_NEW_TASK, false)) tasks.startNew()
             return
         }
         val id = intent.getLongExtra(EXTRA_NOTE, 0)
         if (id == 0L) return
-        state.closeEditor(); state.page = Page.MAIN; state.tab = Tab.NOTES
+        state.closeForIntent(); state.page = Page.MAIN; state.tab = Tab.NOTES
         if (!state.openById(id) && state.notes.any { it.id == id && it.locked && it.deletedAt == null }) {
             LockGate.ask(this) { state.unlock(); state.openById(id) }
         }

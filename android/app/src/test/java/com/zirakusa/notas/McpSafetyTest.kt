@@ -27,7 +27,11 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 class McpSafetyTest {
     private val store = SqlNoteStore(ApplicationProvider.getApplicationContext(), null)
-    private val data = StoreData(store) {}
+    private val alarms = mutableListOf<String>()
+    private var clock = 1_000L
+    private val data = object : com.zirakusa.notas.mcp.NotesData by StoreData(store, object : com.zirakusa.notas.ui.ReminderScheduler {
+        override fun cancel(kind: String, id: Long) { alarms += "cancel $kind $id" }
+    }, {}) { override fun now() = ++clock }
     private val reader = Token("not_" + "r".repeat(40), Access.READ)
     private val writer = Token("not_" + "w".repeat(40), Access.WRITE)
     private val handler = McpHandler({ listOf(reader, writer) }, data, "1.0.0")
@@ -79,6 +83,29 @@ class McpSafetyTest {
         assertEquals("NOT_FOUND", code(writer, "notes_update", id(4242).put("body", "x")))
     }
 
+    @Test fun consecutiveReplacesKeepThePersonsText() {
+        ok(writer, "notes_update", id(hh).put("body", "Primera IA"))
+        ok(writer, "notes_update", id(hh).put("body", "Segunda IA"))
+        ok(writer, "notes_move", id(hh).put("folder_id", JSONObject.NULL))
+        ok(writer, "notes_update", id(hh).put("title", "Tercera"))
+        assertEquals("Hh" to "Cajetines", store.previousVersion(hh)!!.let { it.title to it.body })   // the original survives
+        // The person edits on the phone: the next AI replace keeps that text instead.
+        store.save(store.notes().first { it.id == hh }.copy(body = "Mío", updatedAt = ++clock))
+        ok(writer, "notes_update", id(hh).put("body", "Cuarta IA"))
+        assertEquals("Mío", store.previousVersion(hh)!!.body)
+        assertEquals("NOT_FOUND", code(writer, "notes_move", id(999)))
+    }
+
+    @Test fun noteDeleteCancelsItsAlarm() {
+        store.save(store.notes().first { it.id == hh }.copy(remindAt = 99_999_999))
+        ok(writer, "notes_delete", id(hh))
+        assertEquals(listOf("cancel note $hh"), alarms)
+        assertNull(store.notes().first { it.id == hh }.remindAt)
+        assertEquals("NOT_FOUND", code(writer, "notes_delete", id(hh)))
+        assertEquals("NOT_FOUND", code(writer, "notes_delete", id(secret)))
+        assertEquals("BAD_ARGUMENT", code(writer, "notes_delete", JSONObject()))
+    }
+
     @Test fun aCoverPictureIsOnlyChangedOnThePhone() {
         val picture = File(store.attachmentDir, "cover.jpg").apply { writeText("jpg") }
         val f = store.addFolder("Obra")
@@ -94,7 +121,9 @@ class McpSafetyTest {
 
     @Test fun backupInfoSaysNothingAboutLockedNotes() {
         val info = ok(reader, "notes_backup_info")
-        assertFalse(info.has("locked_notes")); assertFalse(info.toString().contains("locked"))
+        assertFalse(info.has("locked_notes")); assertFalse(info.toString().contains("locked")); assertFalse(info.has("last_backup_bytes"))
+        com.zirakusa.notas.data.BackupInfo.write(store, 5_000, 4096)
+        assertFalse(ok(reader, "notes_backup_info").has("last_backup_bytes"))
         assertEquals(1, info.getInt("notes"))
     }
 }

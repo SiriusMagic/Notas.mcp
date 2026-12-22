@@ -17,6 +17,15 @@ import java.util.zip.ZipOutputStream
 object BackupFiles {
     /** At most 2 GB unpacked, so a broken or hostile file cannot fill the phone. */
     private const val MAX_BYTES = 2L shl 30
+    const val JSON_TOO_BIG = "notas.json too big"
+    const val FILES_TOO_BIG = "files too big"
+
+    /** What to tell the person when reading a backup failed. */
+    enum class Problem { JSON_TOO_BIG, FILES_TOO_BIG, UNREADABLE }
+    fun problem(error: Throwable?): Problem = when ((error as? Backup.Invalid)?.message) {
+        JSON_TOO_BIG -> Problem.JSON_TOO_BIG; FILES_TOO_BIG -> Problem.FILES_TOO_BIG; else -> Problem.UNREADABLE
+    }
+
     /** «notas.json» is read into memory: at most 50 MB (far more than 100 000 notes of text). */
     const val MAX_JSON_BYTES = 50 * 1024 * 1024
 
@@ -39,14 +48,14 @@ object BackupFiles {
         while (true) {
             val n = input.read(buf)
             if (n < 0) break
-            if (out.size() + n > max) throw Backup.Invalid("notas.json too big")
+            if (out.size() + n > max) throw Backup.Invalid(JSON_TOO_BIG)
             out.write(buf, 0, n)
         }
         return out.toByteArray()
     }
 
     /** Reads a backup into [tmp] (emptied first): the content, with its files in [tmp]. Throws [Backup.Invalid]. */
-    fun read(input: InputStream, tmp: File): Backup.Content {
+    fun read(input: InputStream, tmp: File, maxBytes: Long = MAX_BYTES): Backup.Content {
         tmp.deleteRecursively(); tmp.mkdirs()
         var json: String? = null
         var total = 0L
@@ -63,7 +72,7 @@ object BackupFiles {
                                 val n = zip.read(buf)
                                 if (n < 0) break
                                 total += n
-                                if (total > MAX_BYTES) throw Backup.Invalid("too big")
+                                if (total > maxBytes) throw Backup.Invalid(FILES_TOO_BIG)
                                 out.write(buf, 0, n)
                             }
                         }

@@ -33,7 +33,8 @@
   tarea la guarda 30 días; desde ahí se restaura o se elimina definitivamente tras confirmar en un diálogo.
 - **Dibujo:** plumas acero, lápiz, acuarela y marcador, borrador de píxel y borrador de trazo (quita líneas enteras), cada
   una con cinco grosores; deshacer también deshace lo borrado.
-- **Versión anterior (⋮):** si una IA reemplaza el título o el texto de una nota por MCP, lo que había se guarda; ⋮ ›
+- **Versión anterior (⋮):** si una IA reemplaza el título o el texto de una nota por MCP, lo que había se guarda (si
+  reemplaza varias veces seguidas, se guarda lo que había antes del primer reemplazo); ⋮ ›
   «Versión anterior» lo trae de vuelta (un paso de deshacer) y guarda lo actual en su lugar, así que nada se pierde.
 - **Copias locales:** ZIP con `notas.json` y los archivos; crear, enviar, restaurar todo/carpeta/notas (sin duplicar las
   que ya están, sin recordatorios pasados) e importar .txt/.md. La papelera nunca va; las bloqueadas, solo si lo activas
@@ -42,7 +43,7 @@
   enlaces `notas://`, widget «Nota de voz», páginas de bienvenida (tres, con «Saltar») y nota de bienvenida en el primer
   uso, «Ver todo» en el widget «Lista de notas» (abre «Todas»), dos paneles desde 840 dp de ancho.
 - **Grabar nunca empieza solo:** el widget «Nota de voz» y «Nota de voz» del «+» abren el panel de voz; el micrófono solo
-  se enciende al tocar «Grabar» (probado).
+  se enciende al tocar «Grabar» (con pruebas automáticas).
 - **✦ «Generar / Regenerar»** (ya estaba en 0.11.1, se mantiene): solo cuando la persona toca, el texto elegido va a Arka
   en el mismo teléfono por IPC firmado (`familia` › hub). Notas no tiene modelos ni claves; la nota solo cambia con
   «Aceptar y reemplazar» o «Insertar debajo».
@@ -68,9 +69,9 @@ Cambios de seguridad en herramientas que ya estaban:
 | Herramienta | Qué cambia | Frase en Arka |
 |---|---|---|
 | `tasks_delete` | ya no borra: manda la tarea a «Eliminadas recientemente» de Tareas (30 días); solo se borra del todo en el teléfono, tras confirmar | «Borra la tarea de comprar cable» |
-| `notes_update` | al reemplazar título o texto guarda la «Versión anterior» (responde `previous_version_kept`); añadir con `append` no la toca | «Cambia el texto de la nota de la compra por…» |
+| `notes_update` | al reemplazar título o texto guarda la «Versión anterior» (responde `previous_version_kept`); si la IA reemplaza varias veces seguidas sin que la persona edite entre medias, se conserva la de antes del primer reemplazo (el texto de la persona); añadir con `append` no la toca | «Cambia el texto de la nota de la compra por…» |
 | `folders_set_cover` | si la carpeta tiene una imagen de portada responde `ON_PHONE` y no la toca: la imagen solo se cambia en el teléfono | «Ponle portada verde a la carpeta Obra» |
-| `notes_backup_info` | ya no dice cuántas notas bloqueadas hay | «¿Cuándo hice la última copia de Notas?» |
+| `notes_backup_info` | ya no dice cuántas notas bloqueadas hay ni el tamaño de la última copia (podría delatarlas) | «¿Cuándo hice la última copia de Notas?» |
 
 Funciones sin herramienta (motivo):
 - Grabar audio, alarma a pantalla completa, compartir como PDF/imagen, guardar archivos, recortar o dibujar fotos, fondo
@@ -107,8 +108,11 @@ Funciones sin herramienta (motivo):
   del relay y OkHttp, que Notas no tiene. PDF e imágenes se hacen con Android (sin bibliotecas nuevas).
 - Base de datos versión 4: la 3 trae las columnas nuevas; la 4 añade la papelera de tareas (`tasks.deleted_at`) y la
   tabla `note_versions` (una versión anterior por nota). Las dos con `onUpgrade` probado.
-- Restaurar una copia lee `notas.json` como mucho hasta 50 MB; si pasa, lo dice («La copia es demasiado grande») en vez de
-  llenar la memoria.
+- Restaurar una copia lee `notas.json` como mucho hasta 50 MB y los archivos hasta 2 GB; si se pasa, lo dice («La copia
+  es demasiado grande», con cuál de los dos límites) en vez de llenar la memoria o el teléfono.
+- Lo que llega de otra app o de un widget (texto para guardar, panel de voz, enlaces `notas://`) guarda la nota abierta tal
+  como está; una nota que la persona vació no se borra por eso (conserva su último texto guardado).
+- Base de datos versión 5: `note_versions.ai_at` (cuándo cambió la IA la nota por última vez).
 - Archivo `LICENSE` (Apache 2.0) en la raíz. En licencias se nombran los componentes de Google Play services y Firebase
   que trae ML Kit, bajo los términos de ML Kit.
 

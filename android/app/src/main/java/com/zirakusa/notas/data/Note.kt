@@ -36,8 +36,12 @@ data class Task(
     val remindAt: Long? = null, val repeat: Repeat = Repeat.ONCE, val deletedAt: Long? = null,
 )
 
-/** «Versión anterior»: a note's title and text just before an AI replaced them through MCP ([savedAt]), to restore on the phone. */
-data class PreviousVersion(val noteId: Long, val title: String, val body: String, val savedAt: Long)
+/**
+ * «Versión anterior»: a note's title and text just before an AI replaced them through MCP ([savedAt]), to restore on the
+ * phone. [aiAt] is the note's `updatedAt` after the AI's last change: while it still matches, the person has not edited
+ * since, so a second AI replace keeps this version (the person's text) instead of overwriting it.
+ */
+data class PreviousVersion(val noteId: Long, val title: String, val body: String, val savedAt: Long, val aiAt: Long = 0)
 
 /**
  * A photo (camera or gallery), a drawing or a voice recording kept with a note, as a file in the app's private folder.
