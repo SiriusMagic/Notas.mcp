@@ -1,3 +1,82 @@
+# Notas 1.0.0: audio, PDF, copias locales y editor nuevo
+
+> **No probado en un teléfono real**: solo en las pruebas automáticas (Robolectric con capturas) y compilando el APK.
+>
+> **Firma nueva:** hay que desinstalar 0.11.1 antes de instalar 1.0.0 y las notas se pierden si no las sacas antes
+> (⋮ › Compartir de cada nota en 0.11.1; luego «Copias locales › Importar archivos» en 1.0.0). Ver README › Firma.
+
+### Funciones
+- **Pantalla principal:** pestañas Notas/Tareas deslizables; «+» con pulsación larga (nota de imagen, con foto, de voz,
+  desde plantilla local: lista de compras, reunión, diario, lectura); orden de notas (edición, creación, recordatorio) y
+  de tareas (recientes, recordatorio); grupos por fecha; historial de búsqueda (10, se borra) y número de resultados;
+  iconos en las tarjetas (bloqueada, recordatorio, voz, imagen, avance de casillas `2/5`); «Tarjetas de colores».
+- **Cajón:** las cuatro carpetas del sistema arriba (ahora «Todas», «Bloqueadas», «Eliminadas recientemente»; al abrir la
+  app se ve «Todas»), carpetas con portada, «Administrar» (nombre, portada de color o imagen, orden, eliminar preguntando).
+  Eliminar una carpeta sigue mandando sus notas a «Sin categoría», como antes (no a la papelera).
+- **Editor:** barra de arriba fija (← ↶ ↷ compartir estilo ⋮ ✓), barra de inserción abajo, contador de palabras; fotos,
+  grabaciones, tablas y líneas dentro del texto (marcas `[img:archivo]`, `[audio:archivo]`, `---`); las fotos de antes
+  siguen debajo del texto.
+- **Formato:** `[size=N]…[/size]`, `[color=#RRGGBB]…[/color]`, `[bg=#RRGGBB]…[/bg]`, `[center]…[/center]`,
+  `[right]…[/right]`, sangría con tabuladores, `> ` cita, `---` línea. Siguen siendo texto: la búsqueda, compartir y la IA
+  las ven sin marcas.
+- **Tablas editables** como cuadrícula, con añadir y quitar filas y columnas.
+- **Notas de voz:** grabar (AAC .m4a, máx. 30 min), elegir grabación, reproducir con barra, eliminar preguntando.
+- **Fotos:** pellizco para ampliar, recortar, dibujar encima, guardar una copia; eliminar ahora pregunta.
+- **Estilo:** papel (rayas, cuadros, puntos) y fondo propio con desenfoque (solo Android 12+) y transparencia.
+- **Compartir como PDF (A4) o imagen** con vista previa, marca de agua «Notas» opcional (Ajustes guarda la preferencia),
+  compartir o guardar con el selector del sistema; si la nota es demasiado larga (más de 200 páginas o 30 000 px) lo dice.
+- **Recordatorios:** repetición, estilo Aviso/Alarma (pantalla completa, suena como mucho 1 minuto), acciones Hecho /
+  Posponer 10 min / Descartar, resumen semanal opcional, repetición también en tareas.
+- **Copias locales:** ZIP con `notas.json` y los archivos; crear, enviar, restaurar todo/carpeta/notas (sin duplicar las
+  que ya están, sin recordatorios pasados) e importar .txt/.md. La papelera nunca va; las bloqueadas, solo si lo activas
+  tras el bloqueo del teléfono (aviso: dentro del archivo se pueden leer).
+- **Más:** mapa mental (solo ver), acciones sobre teléfonos, correos y webs, «Guardar como nota» (texto de otra app),
+  enlaces `notas://`, widget «Nota de voz», nota de bienvenida, dos paneles desde 840 dp de ancho.
+
+### Herramientas MCP nuevas (y su frase en Arka)
+| Herramienta | Acceso | Frase en Arka |
+|---|---|---|
+| `notes_list` y `tasks_list` con `sort` | lectura | «Enséñame mis notas por fecha de recordatorio» |
+| `notes_get` con detalles (repetición, estilo, palabras, papel, fondo, casillas, fotos, dibujos, grabaciones) | lectura | «¿Cuántas palabras tiene la nota del viaje?» |
+| `notes_audio_list` | lectura | «¿Qué notas de voz tengo?» |
+| `notes_backup_info` | lectura | «¿Cuándo hice la última copia de Notas?» |
+| `notes_set_reminder` (hora, repetición, aviso/alarma) | escritura | «Recuérdame la nota de la reunión cada lunes a las 9 con alarma» |
+| `tasks_set_reminder` | escritura | «Ponle recordatorio diario a la tarea de las pastillas» |
+| `notes_set_style` (papel, fondo) | escritura | «Pon la nota de la compra en papel de cuadros» |
+| `folders_rename` | escritura | «Cambia la carpeta Obra a Trabajo» |
+| `folders_set_cover` | escritura | «Ponle portada azul a la carpeta Casa» |
+| `folders_reorder` | escritura | «Pon la carpeta Trabajo la primera» |
+| `notes_folders` con posición y portada | lectura | «¿Qué carpetas tengo?» |
+
+Funciones sin herramienta (motivo):
+- Grabar audio, alarma a pantalla completa, compartir como PDF/imagen, guardar archivos, recortar o dibujar fotos, fondo
+  propio: necesitan el micrófono, la pantalla o el selector de archivos del teléfono con la persona delante.
+- Crear y restaurar copias: el archivo sale del teléfono o reemplaza datos; solo con la persona y su selector de archivos
+  (la IA puede consultar la última con `notes_backup_info`).
+- Formato, tablas, citas y líneas: ya se escriben con `notes_create`/`notes_update` (las marcas están en las
+  instrucciones del servidor).
+- Orden de la lista, historial de búsqueda, tarjetas de colores, marca de agua, resumen semanal, dos paneles, mapa
+  mental, acciones sobre enlaces, plantillas, «Guardar como nota», enlaces `notas://`, widget de voz y bienvenida: son de
+  la pantalla o de otras apps; no cambian datos que la IA necesite.
+- Nada se borra para siempre desde MCP; las notas bloqueadas y la papelera siguen sin salir.
+
+### Permisos
+- Nuevos: `RECORD_AUDIO` (solo al tocar «Grabar», tras explicar), `USE_FULL_SCREEN_INTENT` (estilo Alarma; en Android 14+
+  la persona puede tener que permitirlo en Ajustes) y `VIBRATE`.
+- Siguen: `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` y el de biometría. Siguen quitados `INTERNET` y
+  `ACCESS_NETWORK_STATE` (también los de ML Kit). Sin `SCHEDULE_EXACT_ALARM`, `MANAGE_EXTERNAL_STORAGE` ni
+  `QUERY_ALL_PACKAGES`.
+- **Alarmas inexactas a propósito:** se sigue usando `setAndAllowWhileIdle`. Una alarma exacta pide un permiso especial
+  que Android 14 ya no da de fábrica a las apps de notas; a cambio, un recordatorio puede llegar unos minutos tarde con
+  el teléfono en reposo. La pantalla lo avisa al elegir «Alarma».
+
+### Privacidad y licencias
+- Textos propios en `assets/familia/privacy_*.md` y `licenses_*.md`: las copias y lo compartido salen de la app y no se
+  borran al desinstalarla; dentro de una copia las notas bloqueadas se pueden leer; se añaden Coil, Biometric,
+  ExifInterface y ML Kit (con sus propios términos). `mcp = false` en `FamiliaApp`: las líneas «[mcp]» compartidas hablan
+  del relay y OkHttp, que Notas no tiene. PDF e imágenes se hacen con Android (sin bibliotecas nuevas).
+- Base de datos versión 3 (columnas nuevas, con `onUpgrade` probado).
+
 # Notas 0.11.1: estados y errores
 
 - **Pantallas vacías que dicen qué hacer:** sin notas (con «Nueva nota»), sin tareas (con «Nueva tarea»), una búsqueda sin resultados (con «Borrar búsqueda») y la papelera vacía, con el diseño común de la familia.
