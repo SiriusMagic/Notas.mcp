@@ -144,6 +144,9 @@ class NotesState(
 
     /** A new note that starts with [text] (text chosen in another app, a template, an imported file). */
     /** First start: a short note that shows what Notas can do (only when there are no notes). */
+    /** «Bienvenida»: the introduction pages, shown on the first start until «Empezar» or «Saltar». */
+    var intro by mutableStateOf(false)
+
     fun welcome(title: String, body: String) {
         val now = clock()
         store.save(Note(title = title, body = body, createdAt = now, updatedAt = now)); reload()
@@ -188,6 +191,21 @@ class NotesState(
     fun open(note: Note) {
         if (query.isNotBlank()) remember(query)
         editing = Editing(note, UndoHistory(Draft(note.title, note.body)), if (note.id == 0L) emptyList() else store.attachments(note.id))
+        previous = if (note.id == 0L) null else store.previousVersion(note.id)
+    }
+
+    /** ⋮ › «Versión anterior»: the title and text an AI replaced through MCP, kept on the phone. */
+    var previous by mutableStateOf<com.zirakusa.notas.data.PreviousVersion?>(null); private set
+
+    /** Brings the previous version back (one undo step) and keeps what was there as the new previous one: nothing is lost. */
+    fun restorePrevious() {
+        val e = editing ?: return
+        val p = previous ?: return
+        if (e.readOnly || e.note.id == 0L) return
+        val swap = com.zirakusa.notas.data.PreviousVersion(e.note.id, e.draft.title, e.draft.body, clock())
+        e.change(Draft(p.title, p.body))
+        store.keepPrevious(swap); previous = swap
+        e.note = persist(e)
     }
 
     /** Opens the note with [id] (a home-screen shortcut or a reminder). False when it does not exist or is locked. */

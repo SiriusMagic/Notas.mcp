@@ -6,6 +6,7 @@ import com.zirakusa.notas.data.Note
 import com.zirakusa.notas.data.NoteSort
 import com.zirakusa.notas.data.NotesRules
 import com.zirakusa.notas.data.Paper
+import com.zirakusa.notas.data.PreviousVersion
 import com.zirakusa.notas.data.Repeat
 import com.zirakusa.notas.data.Section
 import com.zirakusa.notas.data.Task
@@ -23,7 +24,10 @@ interface NotesData {
     fun saveNote(note: Note): Long
     fun addFolder(name: String): Long
     fun saveTask(task: Task): Long
-    fun deleteTask(id: Long)
+    /** Sends a task to the tasks' «Eliminadas recientemente» (the person can restore it for 30 days). Never deletes for good. */
+    fun trashTask(task: Task) { saveTask(task.copy(deletedAt = now(), remindAt = null)) }
+    /** Keeps the note's title and text before an AI replaces them («Versión anterior», restorable from ⋮ on the phone). */
+    fun keepPrevious(version: PreviousVersion) = Unit
     fun attachments(noteId: Long): List<Attachment> = emptyList()
     fun saveFolder(folder: Folder) = Unit
     fun reorderFolders(ids: List<Long>) = Unit
@@ -85,7 +89,8 @@ object NotesTools {
         Tool("notes_create", "Create a note. Give a title, a text or both. Marks: '# ' heading, **bold**, '☐ ' checkbox, '• ' bullet.", true,
             schema("title" to str("Title (up to $TITLE_MAX characters)."), "body" to str("Text (up to $BODY_MAX characters)."),
                 "folder_id" to intOrNull("Folder id; omit or null for «Sin categoría»."))),
-        Tool("notes_update", "Change a note's title or text, or add text at its end (append).", true,
+        Tool("notes_update", "Change a note's title or text, or add text at its end (append). When the title or text is replaced, the " +
+            "previous version is kept on the phone and the person can restore it (⋮ › Versión anterior).", true,
             schema(ID, "title" to str("New title."), "body" to str("New whole text."), "append" to str("Text to add on a new line at the end."),
                 required = listOf("id"))),
         Tool("notes_move", "Move a note to a folder (null = «Sin categoría»).", true,
@@ -96,7 +101,7 @@ object NotesTools {
         Tool("tasks_create", "Add a task.", true, schema("text" to str("What to do (up to $TASK_MAX characters)."), required = listOf("text"))),
         Tool("tasks_complete", "Mark a task done, or pending again with done=false.", true,
             schema("id" to int("Task id."), "done" to bool("Default true."), required = listOf("id"))),
-        Tool("tasks_delete", "Delete a task.", true, schema("id" to int("Task id."), required = listOf("id"))),
+        Tool("tasks_delete", "Send a task to the tasks' «Eliminadas recientemente» (the user can restore it for 30 days).", true, schema("id" to int("Task id."), required = listOf("id"))),
         Tool("notes_set_reminder", "Set or remove a note's reminder, with repeat and style (banner or alarm).", true,
             schema(ID, AT, REPEAT, "style" to str("banner (notification, default) or alarm (full screen with sound)."), required = listOf("id", "at"))),
         Tool("tasks_set_reminder", "Set or remove a task's reminder, with repeat.", true,
@@ -150,7 +155,7 @@ object NotesTools {
                 val open = notes.filter { !it.locked }
                 val last = data.lastBackup()
                 JSONObject().put("last_backup", last?.let { iso(it.first) } ?: JSONObject.NULL).put("last_backup_bytes", last?.second ?: JSONObject.NULL)
-                    .put("notes", open.size).put("locked_notes", notes.size - open.size).put("folders", data.folders().size)
+                    .put("notes", open.size).put("folders", data.folders().size)
                     .put("tasks", data.tasks().size).put("attachments", open.sumOf { data.attachments(it.id).size })
             }
             "notes_create" -> {
@@ -172,7 +177,9 @@ object NotesTools {
                 if (newBody.length > BODY_MAX) throw ToolFailure("TOO_LONG", "The text would pass $BODY_MAX characters.")
                 val next = n.copy(title = title ?: n.title, body = newBody, updatedAt = data.now())
                 if (NotesRules.isEmpty(next.title, next.body)) throw ToolFailure("BAD_ARGUMENT", "A note cannot be left empty; use notes_delete.")
-                data.saveNote(next); full(next, data.folders())
+                // Replacing (not only appending) keeps what was there, so the person can bring it back on the phone.
+                if (title != null && title != n.title || body != null && body != n.body) data.keepPrevious(PreviousVersion(n.id, n.title, n.body, data.now()))
+                data.saveNote(next); full(next, data.folders()).put("previous_version_kept", title != null && title != n.title || body != null && body != n.body)
             }
             "notes_move" -> { val n = note(data, args).copy(folderId = folder(data, args), updatedAt = data.now()); data.saveNote(n); full(n, data.folders()) }
             "notes_pin" -> { val n = note(data, args).copy(pinned = flag(args, "pinned")); data.saveNote(n); full(n, data.folders()) }
@@ -198,7 +205,11 @@ object NotesTools {
                 val done = if (args.has("done")) flag(args, "done") else true
                 val next = t.copy(done = done, updatedAt = data.now()); data.saveTask(next); task(next)
             }
-            "tasks_delete" -> { val t = taskOf(data, args); data.deleteTask(t.id); JSONObject().put("deleted", t.id) }
+            "tasks_delete" -> {
+                val t = taskOf(data, args)
+                data.trashTask(t); data.schedule(TASK, t.id, null, t.text)
+                JSONObject().put("deleted", t.id).put("restorable_days", NotesRules.TRASH_DAYS)
+            }
             "notes_set_reminder" -> {
                 val n = note(data, args)
                 val at = moment(args, data.now())
@@ -236,8 +247,10 @@ object NotesTools {
             }
             "folders_set_cover" -> {
                 val f = folderOf(data, args)
-                val cover = optNumber(args, "cover", 0, COVERS_MAX)!!
-                data.saveFolder(f.copy(cover = cover, coverFile = null)); JSONObject().put("id", f.id).put("cover", cover)
+                val cover = optNumber(args, "cover", 0, COVERS_MAX) ?: throw ToolFailure("BAD_ARGUMENT", "Give «cover» (0–$COVERS_MAX).")
+                // A picture the person chose is never removed from here: it is changed on the phone.
+                if (f.coverFile != null) throw ToolFailure("ON_PHONE", "This folder has a picture as cover; the person changes it on the phone.")
+                data.saveFolder(f.copy(cover = cover)); JSONObject().put("id", f.id).put("cover", cover)
             }
             "folders_reorder" -> {
                 val raw = args.opt("ids") as? JSONArray ?: throw ToolFailure("BAD_ARGUMENT", "«ids» must be a list of folder ids.")

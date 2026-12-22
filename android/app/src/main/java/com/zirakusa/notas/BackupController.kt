@@ -69,10 +69,12 @@ class BackupController(private val activity: FragmentActivity, private val state
     }
 
     private fun read(uri: Uri) = activity.lifecycleScope.launch {
-        val c = withContext(Dispatchers.IO) {
-            runCatching { activity.contentResolver.openInputStream(uri)?.use { BackupFiles.read(it, tmp) } }.getOrNull()
+        val r = withContext(Dispatchers.IO) {
+            runCatching { activity.contentResolver.openInputStream(uri)?.use { BackupFiles.read(it, tmp) } }
         }
-        if (c == null) toast(R.string.backup_failed) else state.restoring = c
+        val c = r.getOrNull()
+        if (c == null) toast(if ((r.exceptionOrNull() as? Backup.Invalid)?.message == "notas.json too big") R.string.backup_too_big else R.string.backup_failed)
+        else state.restoring = c
     }
 
     private fun restore(plan: Backup.Plan) = activity.lifecycleScope.launch {

@@ -30,11 +30,14 @@ data class Note(
 /** A folder made by the person: [position] in the drawer, a [cover] colour (index in Covers) or a picture [coverFile]. */
 data class Folder(val id: Long = 0, val name: String, val position: Int = 0, val cover: Int = 0, val coverFile: String? = null)
 
-/** One line of «Tareas». */
+/** One line of «Tareas». [deletedAt] set = in the tasks' «Eliminadas recientemente» (30 days, can be restored). */
 data class Task(
     val id: Long = 0, val text: String, val done: Boolean = false, val createdAt: Long = 0, val updatedAt: Long = 0,
-    val remindAt: Long? = null, val repeat: Repeat = Repeat.ONCE,
+    val remindAt: Long? = null, val repeat: Repeat = Repeat.ONCE, val deletedAt: Long? = null,
 )
+
+/** «Versión anterior»: a note's title and text just before an AI replaced them through MCP ([savedAt]), to restore on the phone. */
+data class PreviousVersion(val noteId: Long, val title: String, val body: String, val savedAt: Long)
 
 /**
  * A photo (camera or gallery), a drawing or a voice recording kept with a note, as a file in the app's private folder.

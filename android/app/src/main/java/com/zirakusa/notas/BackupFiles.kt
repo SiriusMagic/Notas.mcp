@@ -17,6 +17,8 @@ import java.util.zip.ZipOutputStream
 object BackupFiles {
     /** At most 2 GB unpacked, so a broken or hostile file cannot fill the phone. */
     private const val MAX_BYTES = 2L shl 30
+    /** «notas.json» is read into memory: at most 50 MB (far more than 100 000 notes of text). */
+    const val MAX_JSON_BYTES = 50 * 1024 * 1024
 
     /** Writes [content] with the files it names from [dir]. Returns the bytes written. */
     fun write(out: OutputStream, content: Backup.Content, dir: File): Long {
@@ -30,6 +32,19 @@ object BackupFiles {
         return counting.count
     }
 
+    /** Reads one entry, stopping with [Backup.Invalid] («notas.json too big») past [MAX_JSON_BYTES]. */
+    internal fun readCapped(input: InputStream, max: Int = MAX_JSON_BYTES): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            if (out.size() + n > max) throw Backup.Invalid("notas.json too big")
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
     /** Reads a backup into [tmp] (emptied first): the content, with its files in [tmp]. Throws [Backup.Invalid]. */
     fun read(input: InputStream, tmp: File): Backup.Content {
         tmp.deleteRecursively(); tmp.mkdirs()
@@ -40,7 +55,7 @@ object BackupFiles {
                 val entry = zip.nextEntry ?: break
                 val name = entry.name
                 when {
-                    name == Backup.JSON_NAME -> json = zip.readBytes().also { total += it.size }.toString(Charsets.UTF_8)
+                    name == Backup.JSON_NAME -> json = readCapped(zip).also { total += it.size }.toString(Charsets.UTF_8)
                     name.startsWith(Backup.FILES_DIR) && Backup.safeName(name.removePrefix(Backup.FILES_DIR)) -> {
                         File(tmp, name.removePrefix(Backup.FILES_DIR)).outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)

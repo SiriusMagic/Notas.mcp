@@ -92,6 +92,7 @@ import com.zirakusa.notas.ui.NotesState
                 lock = { state.changeOpen { it.copy(locked = !it.locked) } }, share = { onPanel(Panel.SHARE) }, home = platform::pinToHome,
                 remind = { onPanel(Panel.REMIND) }, compress = platform::compressImages, move = { onPanel(Panel.MOVE) },
                 delete = state::trashOpen, mindMap = { onPanel(Panel.MINDMAP) },
+                previous = if (state.previous != null) state::restorePrevious else null,
             ),
             onDone = close,
         )

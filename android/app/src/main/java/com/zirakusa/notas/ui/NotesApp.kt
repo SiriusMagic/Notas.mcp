@@ -56,6 +56,7 @@ class AppActions(
     var deleting by remember { mutableStateOf<Long?>(null) }
     var naming by remember { mutableStateOf(false) }
     val back = { state.page = Page.MAIN }
+    if (state.intro) return com.zirakusa.notas.ui.screens.WelcomePages { state.intro = false }
     when (state.page) {
         Page.MAIN -> Unit
         Page.SETTINGS -> return SettingsScreen(state, onMcp = actions.openArka, onBack = back)

@@ -73,4 +73,29 @@ class MigrationTest {
         val back = store.notes().single()
         assertEquals(com.zirakusa.notas.data.Repeat.MONTHLY, back.repeat); assertTrue(back.alarm); assertEquals(30, back.backdropBlur)
     }
+
+    /** Notes from the first 1.0.0 build (database version 3) get the tasks' trash and the notes' previous version. */
+    @Test fun version3GainsTaskTrashAndPreviousVersions() {
+        val path = context.getDatabasePath("v3.db").apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            db.execSQL("CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, remind_at INTEGER, repeat TEXT NOT NULL DEFAULT 'once')")
+            db.execSQL("CREATE TABLE notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL, folder_id INTEGER, locked INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, color INTEGER NOT NULL DEFAULT 0, remind_at INTEGER, repeat TEXT NOT NULL DEFAULT 'once', alarm INTEGER NOT NULL DEFAULT 0, paper TEXT NOT NULL DEFAULT 'none', backdrop TEXT, backdrop_blur INTEGER NOT NULL DEFAULT 0, backdrop_fade INTEGER NOT NULL DEFAULT 0)")
+            db.execSQL("CREATE TABLE attachments (id INTEGER PRIMARY KEY AUTOINCREMENT, note_id INTEGER NOT NULL, kind TEXT NOT NULL, file TEXT NOT NULL, created_at INTEGER NOT NULL, duration_ms INTEGER NOT NULL DEFAULT 0)")
+            db.execSQL("INSERT INTO tasks (text, created_at, updated_at) VALUES ('Cable 8', 1, 1)")
+            db.execSQL("INSERT INTO notes (title, body, created_at, updated_at) VALUES ('Hh', 'Cajetines', 1, 2)")
+            db.version = 3
+        }
+        val store = SqlNoteStore(context, "v3.db")
+        val t = store.tasks().single()
+        assertNull(t.deletedAt)
+        store.saveTask(t.copy(deletedAt = 5))
+        assertTrue(store.tasks().isEmpty()); assertEquals(5L, store.trashedTasks().single().deletedAt)
+        val note = store.notes().single()
+        assertNull(store.previousVersion(note.id))
+        store.keepPrevious(com.zirakusa.notas.data.PreviousVersion(note.id, "Hh", "viejo", 9))
+        store.keepPrevious(com.zirakusa.notas.data.PreviousVersion(note.id, "Hh", "otro", 10))     // only the last one is kept
+        assertEquals("otro", store.previousVersion(note.id)!!.body)
+        store.deleteForever(listOf(note.id))
+        assertNull(store.previousVersion(note.id))                                                   // goes with the note
+    }
 }

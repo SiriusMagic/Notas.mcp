@@ -3,6 +3,21 @@ package com.zirakusa.notas.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.RestoreFromTrash
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.zirakusa.notas.data.NotesRules
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,25 +57,100 @@ import com.zirakusa.notas.data.Task
 import com.zirakusa.notas.ui.TasksState
 import com.zirakusa.notas.ui.theme.NotesColors
 
-/** «Tareas»: pending first, done ones crossed out below. Tap the circle to tick, tap the text to edit. */
+/**
+ * «Tareas»: its own search box, then the sections «Vencidas», «Hoy», «Más tarde», «Sin fecha» and «Completadas». Tap the
+ * circle to tick, tap the text to edit, long-press to select several. «Eliminadas recientemente» keeps deleted tasks 30 days.
+ */
 @Composable fun TasksList(tasks: TasksState, query: String, onClearQuery: () -> Unit = {}) {
-    val list = tasks.visible(query)
-    if (list.isEmpty()) {
-        // What goes here and what to do: «Nueva tarea», or «Borrar búsqueda» when the search found nothing.
-        if (query.isBlank()) FamiliaEmptyState(Icons.Outlined.TaskAlt, stringResource(R.string.no_tasks), stringResource(R.string.tasks_empty_text),
-            Modifier.padding(top = 40.dp), stringResource(R.string.new_task), tasks::startNew)
-        else FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_results), stringResource(R.string.results_empty_text),
-            Modifier.padding(top = 40.dp), stringResource(R.string.clear_search), onClearQuery)
-        return
-    }
-    LazyColumn(contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(list, key = { it.id }) { TaskRow(it, tasks) }
+    if (tasks.showTrash) { TaskTrash(tasks); return }
+    val q = tasks.query.ifBlank { query }
+    Column {
+        if (tasks.selecting) TaskSelectionBar(tasks, tasks.visible(q))
+        else OutlinedTextField(tasks.query, tasks::search, Modifier.fillMaxWidth().padding(bottom = 10.dp), singleLine = true,
+            placeholder = { Text(stringResource(R.string.search_tasks)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            trailingIcon = if (tasks.query.isNotEmpty()) ({ IconButton({ tasks.search("") }) { Icon(Icons.Outlined.Close, stringResource(R.string.clear_search)) } }) else null)
+        val sections = tasks.sections(q)
+        if (sections.isEmpty()) {
+            // What goes here and what to do: «Nueva tarea», or «Borrar búsqueda» when the search found nothing.
+            if (q.isBlank()) FamiliaEmptyState(Icons.Outlined.TaskAlt, stringResource(R.string.no_tasks), stringResource(R.string.tasks_empty_text),
+                Modifier.padding(top = 40.dp), stringResource(R.string.new_task), tasks::startNew)
+            else FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_results), stringResource(R.string.results_empty_text),
+                Modifier.padding(top = 40.dp), stringResource(R.string.clear_search)) { tasks.search(""); onClearQuery() }
+            TrashLink(tasks)
+            return@Column
+        }
+        LazyColumn(contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            sections.forEach { (section, list) ->
+                item(key = "h-" + section.name) {
+                    Text(stringResource(sectionName(section)), Modifier.padding(top = 6.dp), fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                        color = if (section == NotesRules.TaskSection.OVERDUE) NotesColors.Danger else NotesColors.Muted)
+                }
+                items(list, key = { it.id }) { TaskRow(it, tasks) }
+            }
+            item(key = "trash") { TrashLink(tasks) }
+        }
     }
 }
 
+private fun sectionName(s: NotesRules.TaskSection) = when (s) {
+    NotesRules.TaskSection.OVERDUE -> R.string.tasks_overdue
+    NotesRules.TaskSection.TODAY -> R.string.tasks_today
+    NotesRules.TaskSection.LATER -> R.string.tasks_later
+    NotesRules.TaskSection.NO_DATE -> R.string.tasks_no_date
+    NotesRules.TaskSection.DONE -> R.string.tasks_done
+}
+
+@Composable private fun TrashLink(tasks: TasksState) =
+    TextButton({ tasks.openTrash() }, Modifier.padding(top = 8.dp)) {
+        Icon(Icons.Outlined.Delete, null, tint = NotesColors.Muted); Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.trash), color = NotesColors.Muted)
+    }
+
+@Composable private fun TaskSelectionBar(tasks: TasksState, list: List<Task>) =
+    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(18.dp)).background(NotesColors.Raised).padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        IconButton(tasks::clearSelection) { Icon(Icons.Outlined.Close, stringResource(R.string.cancel)) }
+        Text(pluralStringResource(R.plurals.selected, tasks.selected.size, tasks.selected.size), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+        IconButton({ tasks.selectAll(list) }) { Icon(Icons.Outlined.SelectAll, stringResource(R.string.select_all)) }
+        IconButton({ tasks.completeSelected() }) { Icon(Icons.Outlined.TaskAlt, stringResource(R.string.task_done)) }
+        IconButton(tasks::deleteSelected) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete)) }
+    }
+
+/** The tasks' «Eliminadas recientemente»: «Restaurar», or «Eliminar definitivamente» after a yes in a dialog. */
+@Composable private fun TaskTrash(tasks: TasksState) {
+    var asking by remember { mutableStateOf<Task?>(null) }
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton({ tasks.openTrash(false) }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+            Text(stringResource(R.string.trash), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        Text(pluralStringResource(R.plurals.trash_info, NotesRules.TRASH_DAYS.toInt(), NotesRules.TRASH_DAYS.toInt()), color = NotesColors.Muted,
+            modifier = Modifier.padding(vertical = 8.dp))
+        if (tasks.trash.isEmpty()) Text(stringResource(R.string.trash_none_title), Modifier.padding(top = 24.dp), color = NotesColors.Muted)
+        LazyColumn(contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(tasks.trash, key = { it.id }) { t ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(NotesColors.Card).padding(start = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(t.text, Modifier.weight(1f), fontSize = 17.sp, color = NotesColors.Muted)
+                    IconButton({ tasks.restore(t) }) { Icon(Icons.Outlined.RestoreFromTrash, stringResource(R.string.restore)) }
+                    IconButton({ asking = t }) { Icon(Icons.Outlined.DeleteForever, stringResource(R.string.delete_forever), tint = NotesColors.Danger) }
+                }
+            }
+        }
+    }
+    asking?.let { t ->
+        AlertDialog({ asking = null }, title = { Text(stringResource(R.string.delete_forever_task)) }, text = { Text(t.text) },
+            confirmButton = { TextButton({ asking = null; tasks.deleteForever(t) }) { Text(stringResource(R.string.delete_forever), color = NotesColors.Danger) } },
+            dismissButton = { TextButton({ asking = null }) { Text(stringResource(R.string.cancel)) } })
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable private fun TaskRow(task: Task, tasks: TasksState) =
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(NotesColors.Card).clickable { tasks.edit(task) }
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(if (task.id in tasks.selected) NotesColors.Raised else NotesColors.Card)
+            .combinedClickable(onLongClick = { tasks.select(task) }) { if (tasks.selecting) tasks.select(task) else tasks.edit(task) }
             .padding(horizontal = 14.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

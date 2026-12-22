@@ -15,6 +15,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.longClick
 import androidx.test.core.app.ApplicationProvider
@@ -58,7 +63,8 @@ class NewScreensTest {
     private val context get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     private class FakeMic : AudioEngine {
-        override fun start(file: File): Boolean { file.writeText("aac"); return true }
+        var starts = 0
+        override fun start(file: File): Boolean { starts++; file.writeText("aac"); return true }
         override fun amplitude() = 20_000
         override fun stop() = true
         override fun durationOf(file: File) = 3_000L
@@ -290,5 +296,81 @@ class NewScreensTest {
         assertEquals("Lista" to "☐ pan\n☐ leche", store.notes().first { it.id == id }.let { it.title to it.body })
         state.newNoteStarting(NotesState.Start.RECORD)
         assertEquals(NotesState.Start.RECORD, state.takeStart()); assertEquals(null, state.takeStart())
+    }
+
+    /** The voice widget (EXTRA_RECORD) and «Nota de voz» only open the panel: the microphone starts on a tap. */
+    @Test fun voiceStartNeverRecordsWithoutATap() {
+        val store = store()
+        val state = NotesState(store)
+        val phone = FakePhone()
+        val mic = phone.audio as FakeMic
+        state.newNoteStarting(NotesState.Start.RECORD)
+        compose.setContent { NotesTheme { NotesApp(state, TasksState(store), platform = { phone }) } }
+        compose.waitForIdle()
+        compose.onNodeWithText("Grabar").assertExists()
+        compose.onNodeWithContentDescription("Parar y guardar").assertDoesNotExist()
+        assertEquals(0, mic.starts)
+        compose.onNodeWithText("Grabar").performClick()
+        compose.waitForIdle()
+        assertEquals(1, mic.starts)
+        compose.onNodeWithContentDescription("Parar y guardar").assertExists()
+    }
+
+    @Test fun welcomePagesOnFirstStart() {
+        val store = store()
+        val state = NotesState(store).apply { intro = true }
+        compose.setContent { NotesTheme { NotesApp(state, TasksState(store)) } }
+        compose.onNodeWithText("Escribe a tu manera").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/notas-1-welcome.png")
+        compose.onNodeWithText("Siguiente").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("Siguiente").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("Todo queda en tu teléfono").assertExists()
+        compose.onNodeWithText("Empezar").performClick()
+        assertEquals(false, state.intro)
+        state.intro = true; compose.waitForIdle()
+        compose.onNodeWithText("Saltar").performClick()
+        assertEquals(false, state.intro)
+    }
+
+    @Test fun tasksSectionsSelectionAndTrash() {
+        val store = store()
+        val now = System.currentTimeMillis()
+        store.saveTask(com.zirakusa.notas.data.Task(text = "Pagar luz", createdAt = 1, updatedAt = 1, remindAt = now - 3_600_000))
+        store.saveTask(com.zirakusa.notas.data.Task(text = "Cable 8", createdAt = 2, updatedAt = 2))
+        store.saveTask(com.zirakusa.notas.data.Task(text = "Spray", done = true, createdAt = 3, updatedAt = 3))
+        val state = NotesState(store).apply { tab = Tab.TASKS }
+        val tasks = TasksState(store)
+        compose.setContent { NotesTheme { NotesApp(state, tasks) } }
+        compose.onNodeWithText("Vencidas").assertExists()
+        compose.onNodeWithText("Sin fecha").assertExists()
+        compose.onNodeWithText("Completadas").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/notas-1-task-sections.png")
+        compose.onNodeWithText("Buscar en tareas").performTextInput("cable")
+        compose.onNodeWithText("Pagar luz").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Borrar búsqueda").performClick()
+        compose.onNodeWithText("Cable 8").performTouchInput { longClick() }
+        compose.onNodeWithText("1 elemento seleccionado").assertExists()
+        compose.onNodeWithContentDescription("Eliminar").performClick()
+        assertEquals(listOf("Cable 8"), store.trashedTasks().map { it.text })
+        compose.onNode(hasText("Eliminadas recientemente") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performClick()
+        compose.onNodeWithText("Cable 8").assertExists()
+        compose.onNodeWithContentDescription("Eliminar definitivamente").performClick()
+        compose.onNodeWithText("¿Eliminar la tarea definitivamente?").assertExists()          // asks on the phone first
+        compose.onNodeWithText("Cancelar").performClick()
+        assertEquals(1, store.trashedTasks().size)
+        compose.onNodeWithContentDescription("Restaurar").performClick()
+        assertTrue(store.trashedTasks().isEmpty()); assertEquals(3, store.tasks().size)
+    }
+
+    @Test fun previousVersionInTheMenu() {
+        val store = store()
+        val id = store.save(Note(title = "Obra", body = "Nuevo", createdAt = 1, updatedAt = 1))
+        store.keepPrevious(com.zirakusa.notas.data.PreviousVersion(id, "Hh", "Cajetines", 5))
+        val state = NotesState(store)
+        compose.setContent { NotesTheme { NotesApp(state, TasksState(store)) } }
+        compose.onNodeWithText("Obra").performClick()
+        compose.onNodeWithContentDescription("Más opciones").performClick()
+        compose.onNodeWithText("Versión anterior").performClick()
+        assertEquals("Cajetines", state.editing!!.draft.body)
     }
 }

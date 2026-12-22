@@ -53,8 +53,9 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: NotesD
                     "Locked notes and the trash are never shown. Errors carry a code (structuredContent.error.code). " +
                     if (token.access == Access.READ) "This token is read-only." else "notes_create, notes_update, notes_move, notes_pin, " +
                         "notes_delete (to the trash, 30 days), notes_set_reminder, notes_set_style, folders_create, folders_rename, " +
-                        "folders_set_cover, folders_reorder, tasks_create, tasks_complete, tasks_set_reminder and tasks_delete change them. " +
-                        "Nothing is deleted for good from here.")
+                        "folders_set_cover, folders_reorder, tasks_create, tasks_complete, tasks_set_reminder and tasks_delete (to the tasks' " +
+                        "trash, 30 days) change them. Nothing is deleted for good from here: notes_update keeps the replaced title and " +
+                        "text as the note's previous version on the phone, and a folder's cover picture is only changed on the phone.")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", "redirect").put("mode", token.access.key)))
             "ping" -> JSONObject()
             "tools/list" -> JSONObject().put("tools", JSONArray(NotesTools.available(token.access).map {

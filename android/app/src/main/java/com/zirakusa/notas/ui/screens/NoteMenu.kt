@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.PushPin
@@ -40,6 +41,8 @@ import com.zirakusa.notas.ui.theme.NotesColors
 class MenuActions(
     val pin: () -> Unit, val background: () -> Unit, val lock: () -> Unit, val share: () -> Unit, val home: () -> Unit,
     val remind: () -> Unit, val compress: () -> Unit, val move: () -> Unit, val delete: () -> Unit, val mindMap: () -> Unit = {},
+    /** «Versión anterior» (null: there is none). */
+    val previous: (() -> Unit)? = null,
 )
 
 /** ⋮ inside a note: Fijar, Fondo, Bloquear, Compartir; then the list; «Creado en» at the bottom. */
@@ -57,6 +60,7 @@ class MenuActions(
         Item(Icons.Outlined.Compress, stringResource(R.string.compress_images), enabled = e.attachments.any { it.kind == Attachment.Kind.PHOTO }, onClick = run(a.compress))
         Item(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.move_note), onClick = run(a.move))
         Item(Icons.Outlined.AccountTree, stringResource(R.string.mind_map), onClick = run(a.mindMap))
+        a.previous?.let { Item(Icons.Outlined.History, stringResource(R.string.previous_version), onClick = run(it)) }
         Item(Icons.Outlined.Delete, stringResource(R.string.delete), last = true, onClick = run(a.delete))
     }
     Text(stringResource(R.string.created_at, created), color = NotesColors.Muted, fontSize = 15.sp, modifier = Modifier.padding(start = 8.dp))

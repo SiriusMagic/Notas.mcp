@@ -25,10 +25,19 @@ interface NoteStore {
     fun reorderFolders(ids: List<Long>)
     /** Removes the folder; its notes go back to «Sin categoría». */
     fun deleteFolder(id: Long)
+    /** The tasks that are not in the trash. */
     fun tasks(): List<Task>
+    /** The tasks' «Eliminadas recientemente». */
+    fun trashedTasks(): List<Task>
     /** Inserts when [Task.id] is 0, else updates. Returns the id. */
     fun saveTask(task: Task): Long
+    /** Removes a task for good (only from the phone, after the person confirmed). */
     fun deleteTask(id: Long)
+    /** The note's «Versión anterior» (before an AI replaced its text), or null. */
+    fun previousVersion(noteId: Long): PreviousVersion?
+    /** Keeps [version] as the note's only previous version. */
+    fun keepPrevious(version: PreviousVersion)
+    fun clearPrevious(noteId: Long)
     fun attachments(noteId: Long): List<Attachment>
     /** Every attachment of every note (for the local backup). */
     fun allAttachments(): List<Attachment>
@@ -62,6 +71,7 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
      * 1 → 2 (Notas 0.2.0): note colour and reminders, task reminders and the attachments table.
      * 2 → 3 (Notas 1.0.0): reminder repeat and style, paper and own background of notes; folder order and cover; task
      * repeat; length of voice recordings.
+     * 3 → 4 (Notas 1.0.0, fix): tasks' trash and the notes' «Versión anterior» (kept when an AI replaces a text).
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
@@ -87,6 +97,10 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
                 "ALTER TABLE tasks ADD COLUMN repeat TEXT NOT NULL DEFAULT 'once'",
                 "ALTER TABLE attachments ADD COLUMN duration_ms INTEGER NOT NULL DEFAULT 0",
             ).forEach(db::execSQL)
+        }
+        if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE tasks ADD COLUMN deleted_at INTEGER")
+            db.execSQL("CREATE TABLE note_versions (note_id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, saved_at INTEGER NOT NULL)")
         }
     }
 
@@ -121,7 +135,8 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
         writableDatabase.run {
             beginTransaction()
             try {
-                ids.forEach { val arg = arrayOf(it.toString()); delete("attachments", "note_id = ?", arg); delete("notes", "id = ?", arg) }
+                ids.forEach { val arg = arrayOf(it.toString()); delete("attachments", "note_id = ?", arg); delete("notes", "id = ?", arg)
+                    delete("note_versions", "note_id = ?", arg) }
                 setTransactionSuccessful()
             } finally { endTransaction() }
         }
@@ -164,17 +179,36 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
         } finally { endTransaction() }
     }
 
-    override fun tasks(): List<Task> = readableDatabase.query("tasks", null, null, null, null, null, "created_at DESC").use { c ->
+    override fun tasks(): List<Task> = readTasks("deleted_at IS NULL")
+    override fun trashedTasks(): List<Task> = readTasks("deleted_at IS NOT NULL")
+
+    private fun readTasks(where: String): List<Task> = readableDatabase.query("tasks", null, where, null, null, null, "created_at DESC").use { c ->
         buildList {
             while (c.moveToNext()) add(Task(c.long("id"), c.getString(c.getColumnIndexOrThrow("text")), c.long("done") == 1L,
-                c.long("created_at"), c.long("updated_at"), c.longOrNull("remind_at"), Repeat.of(c.stringOrNull("repeat")) ?: Repeat.ONCE))
+                c.long("created_at"), c.long("updated_at"), c.longOrNull("remind_at"), Repeat.of(c.stringOrNull("repeat")) ?: Repeat.ONCE,
+                c.longOrNull("deleted_at")))
         }
     }
+
+    override fun previousVersion(noteId: Long): PreviousVersion? =
+        readableDatabase.query("note_versions", null, "note_id = ?", arrayOf(noteId.toString()), null, null, null).use { c ->
+            if (c.moveToFirst()) PreviousVersion(noteId, c.getString(c.getColumnIndexOrThrow("title")), c.getString(c.getColumnIndexOrThrow("body")),
+                c.long("saved_at")) else null
+        }
+
+    override fun keepPrevious(version: PreviousVersion) {
+        writableDatabase.insertWithOnConflict("note_versions", null, ContentValues().apply {
+            put("note_id", version.noteId); put("title", version.title); put("body", version.body); put("saved_at", version.savedAt)
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    override fun clearPrevious(noteId: Long) { writableDatabase.delete("note_versions", "note_id = ?", arrayOf(noteId.toString())) }
 
     override fun saveTask(task: Task): Long {
         val values = ContentValues().apply {
             put("text", task.text); put("done", if (task.done) 1 else 0); put("created_at", task.createdAt)
             put("updated_at", task.updatedAt); put("remind_at", task.remindAt); put("repeat", task.repeat.key)
+            put("deleted_at", task.deletedAt)
         }
         if (task.id == 0L) return writableDatabase.insertOrThrow("tasks", null, values)
         writableDatabase.update("tasks", values, "id = ?", arrayOf(task.id.toString()))
@@ -229,5 +263,5 @@ class SqlNoteStore(context: Context, name: String? = "notas.db") : SQLiteOpenHel
         backdropBlur = long("backdrop_blur").toInt(), backdropFade = long("backdrop_fade").toInt(),
     )
 
-    private companion object { const val VERSION = 3 }
+    private companion object { const val VERSION = 4 }
 }

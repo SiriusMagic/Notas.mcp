@@ -45,6 +45,24 @@ object NotesRules {
                 .thenByDescending { if (it.done) it.updatedAt else it.createdAt }
         })
 
+    /** «Tareas» sections: Vencidas, Hoy, Más tarde, Sin fecha, Completadas (a task's reminder decides where it goes). */
+    enum class TaskSection { OVERDUE, TODAY, LATER, NO_DATE, DONE }
+
+    fun taskSection(t: Task, now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): TaskSection {
+        if (t.done) return TaskSection.DONE
+        val at = t.remindAt ?: return TaskSection.NO_DATE
+        if (at < now) return TaskSection.OVERDUE
+        val day = java.time.Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+        return if (day == java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()) TaskSection.TODAY else TaskSection.LATER
+    }
+
+    /** [tasks] (already sorted) split into their sections, in order, leaving out the empty ones. */
+    fun taskSections(tasks: List<Task>, now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): List<Pair<TaskSection, List<Task>>> =
+        tasks.groupBy { taskSection(it, now, zone) }.toList().sortedBy { it.first.ordinal }
+
+    /** A task in the trash for 30 days is removed. */
+    fun taskExpired(t: Task, now: Long) = t.deletedAt?.let { now - it >= TRASH_DAYS * DAY_MS } ?: false
+
     /** Headers of the list: fixed ones, then «Reciente» (today), «Últimos 7 días», «Últimos 30 días» and one per month. */
     sealed interface Group {
         data object Pinned : Group
