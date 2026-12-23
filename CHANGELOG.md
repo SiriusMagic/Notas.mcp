@@ -1,3 +1,48 @@
+# Notas 1.0.1: Arka propone, tú confirmas dentro de Notas
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con notas inventadas y ataques simulados.
+>
+> **Reduce el riesgo, no lo elimina.** Los códigos se reconocen por patrones: una clave que parece una frase normal, sin
+> ninguna palabra que la anuncie («clave», «PIN», «contraseña»…), o escrita de una forma no prevista, puede salir. **Lo más
+> seguro sigue siendo bloquear la nota:** una nota bloqueada nunca sale. Lo que haya dentro de una foto o una grabación no
+> sale. Una app con permiso de **accesibilidad** puede leer la pantalla y tocar por ti: contra eso Notas no puede hacer nada.
+
+**Lo que pide la IA**
+- **Cambiar, mover, fijar o eliminar una nota, su recordatorio o su estilo; completar o eliminar una tarea o cambiar su
+  recordatorio; y el nombre, la portada o el orden de las carpetas: todo se confirma dentro de Notas.** Antes pasaba solo.
+- Ves la nota entera, cómo está y cómo quedará; los caracteres invisibles se ven como «�». Si algo cambia después de verlo
+  (la nota, su bloqueo, la petición), no se hace nada.
+- La notificación solo abre Notas: no tiene botones que actúen ni dice qué nota es. Como mucho 3 peticiones esperando y 5
+  cada diez minutos (`TOO_MANY`); caducan en 15 minutos. Sin notificaciones, la IA no puede pedir nada (`CANNOT_ASK`).
+- **Crear una nota, una tarea o una carpeta sigue siendo inmediato,** porque no pisa nada: llevan la palabra «Arka» para que
+  se vea quién las creó, y como mucho son 40 cada diez minutos. Una nota o tarea nueva puede traer su recordatorio.
+
+**Lo que puede leer**
+- **Notas, tareas y nombres de carpeta pasan por el detector de códigos de SMS:** claves, códigos, tarjetas y cuentas salen
+  como `••••`, y la respuesta lo dice (`hidden`). Se miran la carpeta, el título y el texto juntos, y bajo «Contraseñas» o
+  «Claves» se tapan también las palabras. Puede tapar algo que no era secreto; en Notas lo sigues viendo entero.
+- Buscar mira lo mismo que sale: probar cifras no sirve para adivinar un código.
+- La IA no puede reescribir una nota devolviendo los puntos en lugar de tu texto (`HIDDEN_TEXT`): solo añadir.
+- Las líneas que se ven en Inicio también salen tapadas.
+
+**Fallos corregidos**
+- El recordatorio de una nota **bloqueada** mostraba su título en la notificación y en la alarma, con el teléfono bloqueado.
+  Ahora dice «Nota bloqueada».
+- «Guardar como nota» (texto que manda otra app) guardaba la nota sin preguntar. Ahora se ve el texto y lo guardas tú.
+- Otra app podía cortar una grabación en marcha abriendo Notas, y se perdía. Ya no. Tampoco puede pisar la tarea que escribes.
+- El límite de 120 peticiones por minuto de Arka no llegaba a actuar.
+- Se comprobó que ninguna app puede empezar a grabar: el widget de voz solo abre el panel, y grabar pide tu toque.
+
+**Conexión con Arka**
+- **Solo tú la enciendes, dentro de Notas** (Ajustes › Conexión IPC con Gateway Hub). Arka solo puede pedirlo con una
+  notificación que abre esa pantalla.
+- **Dura 1, 7 o 30 días** (7 de fábrica). **Al actualizar queda apagada** y la app lo explica una vez.
+- **Toda petición va firmada**, siempre. Las versiones de Arka que no firman (0.8.3 y anteriores) dejan de funcionar.
+- «Guardar en Notas» desde Arka (solo añade una nota nueva, marcada) no depende de ese permiso: pide la misma firma.
+
+**Lo que pierdes:** un toque más para cada cambio que pida la IA, y encender de nuevo la conexión cada cierto tiempo. Si usas
+una app que pinta sobre la pantalla (un filtro de luz azul), esos toques no cuentan mientras esté encima.
+
 # Notas 1.0.0: audio, PDF, copias locales y editor nuevo
 
 > **No probado en un teléfono real**: solo en las pruebas automáticas (Robolectric con capturas) y compilando el APK.

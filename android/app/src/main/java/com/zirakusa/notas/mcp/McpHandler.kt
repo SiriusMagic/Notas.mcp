@@ -50,14 +50,16 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: NotesD
                     "checkboxes, '• ' bullets, '> ' quote, '---' divider, '| a | b |' table rows, tabs for indent, [size=20]…[/size], " +
                     "[color=#RRGGBB]…[/color], [bg=#RRGGBB]…[/bg] (highlight), [center]…[/center], [right]…[/right]; lines like " +
                     "[img:file] and [audio:file] mark where a photo or recording sits (keep them). " +
-                    "Locked notes and the trash are never shown. Errors carry a code (structuredContent.error.code). " +
-                    if (token.access == Access.READ) "This token is read-only." else "notes_create, notes_update, notes_move, notes_pin, " +
-                        "notes_delete (to the trash, 30 days), notes_set_reminder, notes_set_style, folders_create, folders_rename, " +
-                        "folders_set_cover, folders_reorder, tasks_create, tasks_complete, tasks_set_reminder and tasks_delete (to the tasks' " +
-                        "trash, 30 days) change them. Nothing is deleted for good from here: deleted notes and tasks go to the trash for 30 " +
-                        "days; when notes_update replaces a title or text, the replaced title and text are kept on the phone as the note's " +
-                        "previous version (only the latest one; the person's own text is kept even after several replaces in a row); " +
-                        "a folder's cover picture is only changed on the phone.")
+                    "Locked notes and the trash are never shown. Codes, passwords, cards and accounts come as •••• and then «hidden» is " +
+                    "true: the person reads them in Notas; never ask for them. Errors carry a code (structuredContent.error.code). " +
+                    if (token.access == Access.READ) "This token is read-only." else "notes_create, tasks_create (both with an optional " +
+                        "reminder) and folders_create act at once and never touch what exists. notes_update, notes_move, notes_pin, notes_delete, " +
+                        "notes_set_reminder, notes_set_style, folders_rename, folders_set_cover, folders_reorder, tasks_complete, " +
+                        "tasks_set_reminder and tasks_delete only ASK (needs_confirmation): the person reads it in Notas and decides there " +
+                        "(CANNOT_ASK when notifications are off, TOO_MANY when several wait). Never say it is done. Nothing is deleted for " +
+                        "good from here: deleted notes and tasks go to the trash for 30 days; when notes_update replaces a title or text, the " +
+                        "replaced title and text are kept on the phone as the note's previous version (only the latest one; the person's own " +
+                        "text is kept even after several replaces in a row); a folder's cover picture is only changed on the phone.")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", "redirect").put("mode", token.access.key)))
             "ping" -> JSONObject()
             "tools/list" -> JSONObject().put("tools", JSONArray(NotesTools.available(token.access).map {

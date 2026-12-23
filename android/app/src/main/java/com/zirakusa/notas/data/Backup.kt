@@ -48,14 +48,14 @@ object Backup {
                 .put("locked", n.locked).put("pinned", n.pinned).put("color", n.color).put("remind_at", n.remindAt ?: JSONObject.NULL)
                 .put("created_at", n.createdAt).put("updated_at", n.updatedAt).put("repeat", n.repeat.key).put("alarm", n.alarm)
                 .put("paper", n.paper.key).put("backdrop", n.backdrop ?: JSONObject.NULL).put("backdrop_blur", n.backdropBlur)
-                .put("backdrop_fade", n.backdropFade)
+                .put("backdrop_fade", n.backdropFade).put("by_arka", n.byArka)
         }))
         .put("attachments", JSONArray(c.attachments.map { a ->
             JSONObject().put("note_id", a.noteId).put("kind", a.kind.name).put("file", a.file).put("created_at", a.createdAt).put("duration_ms", a.durationMs)
         }))
         .put("tasks", JSONArray(c.tasks.map { t ->
             JSONObject().put("text", t.text).put("done", t.done).put("created_at", t.createdAt).put("updated_at", t.updatedAt)
-                .put("remind_at", t.remindAt ?: JSONObject.NULL).put("repeat", t.repeat.key)
+                .put("remind_at", t.remindAt ?: JSONObject.NULL).put("repeat", t.repeat.key).put("by_arka", t.byArka)
         }))
         .toString()
 
@@ -76,7 +76,7 @@ object Backup {
                 n.optBoolean("locked"), n.optBoolean("pinned"), n.optInt("color"), n.longOrNull("remind_at"), n.optLong("created_at"),
                 n.optLong("updated_at"), null, Repeat.of(n.optString("repeat")) ?: Repeat.ONCE, n.optBoolean("alarm"),
                 Paper.of(n.optString("paper")) ?: Paper.NONE, n.fileOrNull("backdrop"), n.optInt("backdrop_blur").coerceIn(0, 100),
-                n.optInt("backdrop_fade").coerceIn(0, 100))
+                n.optInt("backdrop_fade").coerceIn(0, 100), n.optBoolean("by_arka"))
         }
         val attachments = arr("attachments").map { a ->
             val kind = runCatching { Attachment.Kind.valueOf(a.optString("kind")) }.getOrNull() ?: return@map null
@@ -84,7 +84,7 @@ object Backup {
         }
         val tasks = arr("tasks").map { t ->
             Task(0, t.optString("text").trim().take(500).ifEmpty { return@map null }, t.optBoolean("done"), t.optLong("created_at"),
-                t.optLong("updated_at"), t.longOrNull("remind_at"), Repeat.of(t.optString("repeat")) ?: Repeat.ONCE)
+                t.optLong("updated_at"), t.longOrNull("remind_at"), Repeat.of(t.optString("repeat")) ?: Repeat.ONCE, byArka = t.optBoolean("by_arka"))
         }
         return Content(o.optLong("created_at"), o.optString("app_version"), folders, notes, attachments, tasks)
     }

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.ColumnScope
 import com.zirakusa.familia.ui.FamiliaGroup
 import com.zirakusa.familia.ui.FamiliaSwitch
@@ -42,10 +43,10 @@ import com.zirakusa.familia.ui.AccentChoices
 
 /**
  * «Ajustes»: the family's settings from Stone (module `familia`): Temas y personalización (Sistema, Claro u Oscuro and
- * the accent, plus «Mío»), Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and Sobre Notas.
+ * the accent, plus «Mío»), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias and Sobre Notas.
  */
 @Composable fun SettingsScreen(state: NotesState, onMcp: () -> Unit, onBack: () -> Unit) =
-    SettingsScreen(state.themeMode, state.accent, state::changeTheme, state::changeAccent, onMcp, onBack) {
+    SettingsScreen(state.themeMode, state.accent, state::changeTheme, state::changeAccent, onMcp, onBack, state.openHub, { state.openHub = false }) {
         FamiliaGroup {
             FamiliaSwitch(stringResource(R.string.card_colors), stringResource(R.string.card_colors_text), state.cardColors, state::changeCardColors)
             FamiliaSwitch(stringResource(R.string.watermark), stringResource(R.string.watermark_text), state.watermark, state::changeWatermark)
@@ -54,8 +55,10 @@ import com.zirakusa.familia.ui.AccentChoices
     }
 
 @Composable fun SettingsScreen(mode: ThemeMode, accent: Accent, onMode: (ThemeMode) -> Unit, onAccent: (Accent) -> Unit, onMcp: () -> Unit, onBack: () -> Unit,
-    extra: @Composable ColumnScope.() -> Unit = {}) {
+    openHub: Boolean = false, hubOpened: () -> Unit = {}, extra: @Composable ColumnScope.() -> Unit = {}) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    LaunchedEffect(openHub) { if (openHub) { page = FamiliaPage.HUB; hubOpened() } }
+    LaunchedEffect(Unit) { HubIpc.refresh() }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) {
             LookPage(theme = {

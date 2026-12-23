@@ -30,9 +30,10 @@ class McpSafetyTest {
     private val store = SqlNoteStore(ApplicationProvider.getApplicationContext(), null)
     private val alarms = mutableListOf<String>()
     private var clock = 1_000L
+    private val asked = mutableListOf<com.zirakusa.notas.mcp.Confirm>()
     private val data = object : com.zirakusa.notas.mcp.NotesData by StoreData(store, object : com.zirakusa.notas.ui.ReminderScheduler {
         override fun cancel(kind: String, id: Long) { alarms += "cancel $kind $id" }
-    }, {}) { override fun now() = ++clock }
+    }, {}) { override fun now() = ++clock; override fun ask(confirm: com.zirakusa.notas.mcp.Confirm) = asked.add(confirm) }
     private val reader = Token("not_" + "r".repeat(40), Access.READ)
     private val writer = Token("not_" + "w".repeat(40), Access.WRITE)
     private val handler = McpHandler({ listOf(reader, writer) }, data, "1.0.0")
@@ -48,6 +49,14 @@ class McpSafetyTest {
     private fun tool(token: Token, name: String, args: JSONObject) = rpc(token, "tools/call", JSONObject().put("name", name).put("arguments", args))
     private fun ok(token: Token, name: String, args: JSONObject = JSONObject()) =
         tool(token, name, args).also { assertFalse(it.toString(), it.optBoolean("isError")) }.getJSONObject("structuredContent")
+    /** An asking tool: the answer promises nothing and nothing changed; then the person's yes, as Notas does it. */
+    private fun yes(name: String, args: JSONObject) {
+        val before = listOf(store.notes(), store.tasks(), store.folders())
+        assertTrue(ok(writer, name, args).getBoolean("needs_confirmation"))
+        assertEquals(before, listOf(store.notes(), store.tasks(), store.folders()))
+        val c = asked.removeAt(asked.lastIndex)
+        com.zirakusa.notas.mcp.NotesTools.change(c.tool, c.args, data).run(data)
+    }
     private fun code(token: Token, name: String, args: JSONObject = JSONObject()) = tool(token, name, args).also { assertTrue(it.optBoolean("isError")) }
         .getJSONObject("structuredContent").getJSONObject("error").getString("code")
     private fun id(v: Long) = JSONObject().put("id", v)
@@ -60,7 +69,7 @@ class McpSafetyTest {
     }
 
     @Test fun taskDeleteGoesToItsTrash() {
-        assertEquals(30, ok(writer, "tasks_delete", id(task)).getInt("restorable_days"))
+        yes("tasks_delete", id(task))
         assertTrue(store.tasks().isEmpty())                                             // hidden …
         assertEquals("Comprar cable 8", store.trashedTasks().single().text)            // … but kept, to restore on the phone
         assertEquals(0, ok(reader, "tasks_list").getJSONArray("tasks").length())
@@ -72,13 +81,12 @@ class McpSafetyTest {
     }
 
     @Test fun replacingATextKeepsThePreviousVersion() {
-        val r = ok(writer, "notes_update", id(hh).put("title", "Obra").put("body", "Nuevo"))
-        assertTrue(r.getBoolean("previous_version_kept"))
+        yes("notes_update", id(hh).put("title", "Obra").put("body", "Nuevo"))
         val prev = store.previousVersion(hh)!!
         assertEquals("Hh" to "Cajetines", prev.title to prev.body)
-        ok(writer, "notes_update", id(hh).put("append", "más"))                         // only adding: the old version stays
+        yes("notes_update", id(hh).put("append", "más"))                         // only adding: the old version stays
         assertEquals("Cajetines", store.previousVersion(hh)!!.body)
-        assertFalse(ok(writer, "notes_update", id(hh).put("body", "Nuevo\nmás")).getBoolean("previous_version_kept"))  // same text
+        yes("notes_update", id(hh).put("body", "Nuevo\nmás")); assertEquals("Cajetines", store.previousVersion(hh)!!.body)  // same text
         assertEquals("NOT_FOUND", code(writer, "notes_update", id(secret).put("body", "x")))
         assertNull(store.previousVersion(secret))
         assertEquals("BAD_ARGUMENT", code(writer, "notes_update", id(hh)))
@@ -86,21 +94,21 @@ class McpSafetyTest {
     }
 
     @Test fun consecutiveReplacesKeepThePersonsText() {
-        ok(writer, "notes_update", id(hh).put("body", "Primera IA"))
-        ok(writer, "notes_update", id(hh).put("body", "Segunda IA"))
-        ok(writer, "notes_move", id(hh).put("folder_id", JSONObject.NULL))
-        ok(writer, "notes_update", id(hh).put("title", "Tercera"))
+        yes("notes_update", id(hh).put("body", "Primera IA"))
+        yes("notes_update", id(hh).put("body", "Segunda IA"))
+        yes("notes_move", id(hh).put("folder_id", JSONObject.NULL))
+        yes("notes_update", id(hh).put("title", "Tercera"))
         assertEquals("Hh" to "Cajetines", store.previousVersion(hh)!!.let { it.title to it.body })   // the original survives
         // The person edits on the phone: the next AI replace keeps that text instead.
         store.save(store.notes().first { it.id == hh }.copy(body = "Mío", updatedAt = ++clock))
-        ok(writer, "notes_update", id(hh).put("body", "Cuarta IA"))
+        yes("notes_update", id(hh).put("body", "Cuarta IA"))
         assertEquals("Mío", store.previousVersion(hh)!!.body)
         assertEquals("NOT_FOUND", code(writer, "notes_move", id(999)))
     }
 
     @Test fun noteDeleteCancelsItsAlarm() {
         store.save(store.notes().first { it.id == hh }.copy(remindAt = 99_999_999))
-        ok(writer, "notes_delete", id(hh))
+        yes("notes_delete", id(hh))
         assertEquals(listOf("cancel note $hh"), alarms)
         assertNull(store.notes().first { it.id == hh }.remindAt)
         assertEquals("NOT_FOUND", code(writer, "notes_delete", id(hh)))
@@ -116,7 +124,7 @@ class McpSafetyTest {
         assertEquals(picture.name, store.folders().single().coverFile)
         assertTrue(picture.exists())
         val plain = store.addFolder("Casa")
-        assertEquals(5, ok(writer, "folders_set_cover", id(plain).put("cover", 5)).getInt("cover"))
+        yes("folders_set_cover", id(plain).put("cover", 5)); assertEquals(5, store.folders().first { it.id == plain }.cover)
         assertEquals("FOLDER_NOT_FOUND", code(writer, "folders_set_cover", id(77).put("cover", 1)))
         assertEquals("BAD_ARGUMENT", code(writer, "folders_set_cover", id(plain)))
     }

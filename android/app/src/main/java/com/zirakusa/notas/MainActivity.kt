@@ -4,11 +4,15 @@ import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
 import com.zirakusa.notas.ui.theme.NotesColors
 import com.zirakusa.notas.ui.theme.Skins
 import androidx.core.net.toUri
+import com.zirakusa.familia.hub.HubAsk
+import com.zirakusa.familia.hub.HubIpc
+import com.zirakusa.notas.mcp.AskNotes
 import com.zirakusa.notas.mcp.McpMode
 import com.zirakusa.notas.ui.AppActions
 import com.zirakusa.notas.ui.Page
@@ -54,6 +58,9 @@ class MainActivity : FragmentActivity() {
         state = NotesState(store, reminders = alarms, onChange = widgets)
         tasks = TasksState(store, reminders = alarms, onChange = widgets)
         backups = BackupController(this, state)
+        state.asks.pending = AskNotes.pending(this)
+        state.asks.onDecided = { id -> AskNotes.cancel(this, id) }
+        HubIpc.load(this)
         if (store.setting(WELCOMED) == null) {
             store.putSetting(WELCOMED, "1")
             if (savedInstanceState == null) state.intro = true
@@ -69,6 +76,12 @@ class MainActivity : FragmentActivity() {
                 SideEffect {
                     WindowCompat.getInsetsController(window, window.decorView).run {
                         isAppearanceLightStatusBars = lightBars; isAppearanceLightNavigationBars = lightBars
+                    }
+                }
+                // Arka's questions come as notifications: asked for once, when the person turns the connection on.
+                LaunchedEffect(HubIpc.enabled) {
+                    if (HubIpc.enabled && Build.VERSION.SDK_INT >= 33 && !AskNotes.allowed(this@MainActivity) && store.setting(ASKED_NOTIFICATIONS) == null) {
+                        store.putSetting(ASKED_NOTIFICATIONS, "1"); notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
                 BackHandler(state.editing != null || state.selecting || state.page != Page.MAIN) {
@@ -90,13 +103,18 @@ class MainActivity : FragmentActivity() {
 
     /**
      * A home-screen shortcut or a reminder opens its note (a locked one asks for the phone's lock first), or «Tareas»;
-     * «Guardar como nota» (text chosen in another app) starts a note with it; the voice widget starts a voice note;
-     * links notas://lista, notas://nueva and notas://nota/{id} open the list, a new note or a note.
+     * «Guardar como nota» (text chosen in another app) is offered as a new note; the voice widget opens the voice panel;
+     * links notas://lista, notas://nueva and notas://nota/{id} open the list, a new note or a note. Any app can send all
+     * of this, so it only opens pages: nothing is recorded, answered, turned on or kept without a tap here, and nothing
+     * interrupts a recording.
      */
     private fun handle(intent: Intent) {
+        intent.getStringExtra(EXTRA_ASK)?.let { state.asks.review(it); return }
+        if (state.recording) return
+        if (HubAsk.opens(intent)) { intent.removeExtra(HubAsk.OPEN); state.closeForIntent(); state.openHub = true; state.page = Page.SETTINGS; return }
         if (intent.action == Intent.ACTION_PROCESS_TEXT) {
             val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.take(100_000).orEmpty()
-            if (text.isNotBlank()) { state.closeForIntent(); state.newNoteWith("", text) }
+            if (text.isNotBlank()) state.offered = text
             return
         }
         if (intent.getBooleanExtra(EXTRA_RECORD, false)) { state.closeForIntent(); state.newNoteStarting(NotesState.Start.RECORD); return }
@@ -117,7 +135,7 @@ class MainActivity : FragmentActivity() {
         if (intent.hasExtra(EXTRA_TASKS)) {
             state.closeForIntent(); state.page = Page.MAIN; state.tab = Tab.TASKS
             tasks.refresh()
-            if (intent.getBooleanExtra(EXTRA_NEW_TASK, false)) tasks.startNew()
+            if (intent.getBooleanExtra(EXTRA_NEW_TASK, false) && tasks.editing == null) tasks.startNew()
             return
         }
         val id = intent.getLongExtra(EXTRA_NOTE, 0)
@@ -132,7 +150,7 @@ class MainActivity : FragmentActivity() {
     override fun onStop() { super.onStop(); state.lockAgain() }
 
     /** Back from the home screen: a task may have been ticked in the widget. */
-    override fun onResume() { super.onResume(); tasks.refresh() }
+    override fun onResume() { super.onResume(); HubIpc.refresh(); tasks.refresh() }
 
     private fun pinWidget(kind: WidgetKind) {
         val cls = when (kind) {
@@ -160,7 +178,10 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_NEW_TASK = "new_task"
         const val EXTRA_RECORD = "record"
         const val EXTRA_ALL = "all_notes"
+        /** What an AI asked, to read and decide ([com.zirakusa.notas.mcp.PendingAsks]). */
+        const val EXTRA_ASK = "ask"
         private const val WELCOMED = "welcomed"
+        private const val ASKED_NOTIFICATIONS = "asked_notifications"
         const val FEEDBACK_URL = "https://github.com/SiriusMagic/Notas.mcp/issues"
     }
 }

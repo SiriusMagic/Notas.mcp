@@ -6,22 +6,25 @@ import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
+import com.zirakusa.notas.data.Folder
 import com.zirakusa.notas.data.Note
 import com.zirakusa.notas.data.NotesRules
 import com.zirakusa.notas.data.Section
 import com.zirakusa.notas.data.SqlNoteStore
 import com.zirakusa.notas.data.Task
+import com.zirakusa.notas.data.Veil
 
 /**
  * The lines of Notas' card in Inicio: the pending tasks («☐ Comprar pan»), then the latest notes by title. Locked notes
- * and the trash never appear (as with MCP). Pure, with tests.
+ * and the trash never appear (as with MCP), and codes, passwords and accounts come as «••••» ([Veil]). Pure, with tests.
  */
 object SummaryLines {
     const val MAX = 5
-    fun lines(tasks: List<Task>, notes: List<Note>): List<String> {
-        val pending = tasks.filter { !it.done }.sortedByDescending { it.createdAt }.map { "☐ " + it.text.lineSequence().first().take(80) }
+    fun lines(tasks: List<Task>, notes: List<Note>, folders: List<Folder> = emptyList()): List<String> {
+        val veil = Veil()
+        val pending = tasks.filter { !it.done }.sortedByDescending { it.createdAt }.map { "☐ " + veil.text(it.text).lineSequence().first().take(80) }
         val latest = NotesRules.visible(notes, Section.All).filter { !NotesRules.isEmpty(it.title, it.body) }
-            .sortedByDescending { it.updatedAt }.map { NotesRules.displayTitle(it).take(80) }
+            .sortedByDescending { it.updatedAt }.map { NotesRules.displayTitle(veil.note(it, folders)).take(80) }
         return (pending + latest).take(MAX)
     }
 }
@@ -38,7 +41,7 @@ class SummaryProvider : ContentProvider() {
         val caller = callingPackage ?: return null
         if (context.packageManager.checkSignatures(context.packageName, caller) != PackageManager.SIGNATURE_MATCH) return null
         val store = SqlNoteStore(context)
-        val lines = try { SummaryLines.lines(store.tasks(), store.notes()) } finally { store.close() }
+        val lines = try { SummaryLines.lines(store.tasks(), store.notes(), store.folders()) } finally { store.close() }
         return Bundle().apply {
             putString("title", context.getString(R.string.summary_title))
             putStringArrayList("lines", ArrayList(lines))

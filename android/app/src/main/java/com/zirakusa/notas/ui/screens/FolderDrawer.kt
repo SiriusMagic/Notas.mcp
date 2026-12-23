@@ -74,7 +74,7 @@ class DrawerLinks(val widgets: () -> Unit, val feedback: () -> Unit, val setting
         }
         state.folders.forEach { f ->
             val s = Section.InFolder(f.id)
-            FolderRow({ CoverIcon(f, state.attachmentDir) }, f.name, state.count(s), state.section == s, onLongClick = { onDeleteFolder(f.id) }) { onPick(s) }
+            FolderRow({ CoverIcon(f, state.attachmentDir) }, f.name, state.count(s), state.section == s, onLongClick = { onDeleteFolder(f.id) }, byArka = f.byArka) { onPick(s) }
         }
         HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 12.dp), color = NotesColors.Chip)
         Text(stringResource(R.string.more_section), color = NotesColors.Muted, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
@@ -112,7 +112,7 @@ class DrawerLinks(val widgets: () -> Unit, val feedback: () -> Unit, val setting
     }
 }
 
-@Composable private fun FolderRow(icon: @Composable () -> Unit, name: String, count: Int, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) =
+@Composable private fun FolderRow(icon: @Composable () -> Unit, name: String, count: Int, selected: Boolean, onLongClick: (() -> Unit)? = null, byArka: Boolean = false, onClick: () -> Unit) =
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (selected) NotesColors.Chip else NotesColors.Raised)
             .combinedClickable(onLongClick = onLongClick, onClick = onClick).padding(horizontal = 12.dp, vertical = 14.dp),
@@ -120,6 +120,7 @@ class DrawerLinks(val widgets: () -> Unit, val feedback: () -> Unit, val setting
     ) {
         icon()
         Text(name, Modifier.weight(1f).padding(start = 16.dp), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (byArka) Text(stringResource(R.string.by_arka), Modifier.padding(end = 10.dp), color = NotesColors.Muted, fontSize = 13.sp)
         Text(count.toString(), color = NotesColors.Muted, fontSize = 16.sp)
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = NotesColors.Muted)
     }

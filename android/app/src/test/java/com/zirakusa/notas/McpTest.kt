@@ -22,7 +22,8 @@ import org.robolectric.RobolectricTestRunner
 class McpTest {
     private val store = SqlNoteStore(ApplicationProvider.getApplicationContext(), null)
     private var changes = 0
-    private val data = StoreData(store) { changes++ }
+    private val asked = mutableListOf<com.zirakusa.notas.mcp.Confirm>()
+    private val data = StoreData(store, null, { changes++ }) { asked.add(it) }
     private val reader = Token("not_" + "r".repeat(40), Access.READ)
     private val writer = Token("not_" + "w".repeat(40), Access.WRITE)
     private val handler = McpHandler({ listOf(reader, writer) }, data, "0.3.0")
@@ -41,6 +42,14 @@ class McpTest {
     private fun tool(token: Token, name: String, args: JSONObject) = rpc(token, "tools/call", JSONObject().put("name", name).put("arguments", args))
     private fun ok(token: Token, name: String, args: JSONObject = JSONObject()) =
         tool(token, name, args).also { assertFalse(it.toString(), it.optBoolean("isError")) }.getJSONObject("structuredContent")
+    /** An asking tool: the answer promises nothing and nothing changed; then the person's yes, as Notas does it. */
+    private fun yes(name: String, args: JSONObject) {
+        val before = listOf(store.notes(), store.tasks(), store.folders())
+        assertTrue(ok(writer, name, args).getBoolean("needs_confirmation"))
+        assertEquals(before, listOf(store.notes(), store.tasks(), store.folders()))
+        val c = asked.removeAt(asked.lastIndex)
+        com.zirakusa.notas.mcp.NotesTools.change(c.tool, c.args, data).run(data)
+    }
     private fun code(token: Token, name: String, args: JSONObject = JSONObject()) = tool(token, name, args).also { assertTrue(it.optBoolean("isError")) }
         .getJSONObject("structuredContent").getJSONObject("error").getString("code")
 
@@ -96,17 +105,17 @@ class McpTest {
     @Test fun writeChangesTheNotes() {
         val created = ok(writer, "notes_create", JSONObject().put("title", "Lista").put("body", "☐ Cable 12").put("folder_id", folder))
         val id = created.getLong("id")
-        ok(writer, "notes_update", JSONObject().put("id", id).put("append", "☐ Caja de breakers"))
+        yes("notes_update", JSONObject().put("id", id).put("append", "☐ Caja de breakers"))
         assertEquals("☐ Cable 12\n☐ Caja de breakers", store.notes().first { it.id == id }.body)
-        ok(writer, "notes_move", JSONObject().put("id", id).put("folder_id", JSONObject.NULL))
-        ok(writer, "notes_pin", JSONObject().put("id", id).put("pinned", true))
+        yes("notes_move", JSONObject().put("id", id).put("folder_id", JSONObject.NULL))
+        yes("notes_pin", JSONObject().put("id", id).put("pinned", true))
         assertEquals(id, ok(reader, "notes_list").getJSONArray("notes").getJSONObject(0).getLong("id"))   // pinned first
-        assertEquals(30, ok(writer, "notes_delete", JSONObject().put("id", id)).getInt("restorable_days"))
+        yes("notes_delete", JSONObject().put("id", id))
         assertTrue(store.notes().first { it.id == id }.deletedAt != null)                             // in the trash, restorable
         ok(writer, "folders_create", JSONObject().put("name", "Casa"))
         val t = ok(writer, "tasks_create", JSONObject().put("text", "Llamar al doctor")).getLong("id")
-        assertTrue(ok(writer, "tasks_complete", JSONObject().put("id", t)).getBoolean("done"))
-        ok(writer, "tasks_delete", JSONObject().put("id", task))
+        yes("tasks_complete", JSONObject().put("id", t)); assertTrue(store.tasks().first { it.id == t }.done)
+        yes("tasks_delete", JSONObject().put("id", task))
         assertEquals(listOf("Llamar al doctor"), store.tasks().map { it.text })
         assertTrue(changes >= 8)
     }
@@ -117,21 +126,35 @@ class McpTest {
         assertEquals(404, handler.handle("POST", "/other", emptyMap(), emptyMap(), "{}").status)
     }
 
-    /** Arka runs the tools through the signed IPC door (`familia` › hub): only Arka, only with the switch on, no public link. */
+    /** Arka runs the tools through the signed IPC door (`familia` › hub): only Arka, only signed, only while the person lets it, no public link. */
     @Test fun arkaRunsToolsOverIpc() {
         val app = org.robolectric.RuntimeEnvironment.getApplication()
         com.zirakusa.notas.mcp.McpMode.load(app)
         val list = JSONObject(com.zirakusa.notas.mcp.McpMode.local("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}""")!!)
         assertTrue(list.getJSONObject("result").getJSONArray("tools").length() > 0)
-        com.zirakusa.familia.hub.HubIpc.load(app)
-        fun ask(method: String, arka: Boolean = true) = com.zirakusa.familia.hub.HubIpc.answer(method,
-            android.os.Bundle().apply { putString("request", """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""") }, arka, "com.zirakusa.gatewayhub", run = { com.zirakusa.notas.mcp.McpMode.local(it) })
-        com.zirakusa.familia.hub.HubIpc.enable(false)
+        val hub = com.zirakusa.familia.hub.HubIpc
+        hub.load(app)
+        val key = ByteArray(32) { 7 }
+        var n = 0
+        fun ask(method: String, arka: Boolean = true, signed: Boolean = true): android.os.Bundle {
+            val request = """{"jsonrpc":"2.0","id":2,"method":"tools/list"}"""; val at = System.currentTimeMillis()
+            val session = com.zirakusa.familia.hub.HubSession
+            val nonce = session.encode(ByteArray(16) { (n + it).toByte() }.also { n++ })
+            return hub.answer(method, android.os.Bundle().apply {
+                putString("request", request); putString("key", session.encode(key))
+                if (signed) { putString("nonce", nonce); putLong("at", at); putString("mac", session.encode(session.hmac(key, session.request(nonce, at, request)))) }
+            }, arka, "com.zirakusa.gatewayhub", run = { com.zirakusa.notas.mcp.McpMode.local(it) })
+        }
+        hub.enable(false)
         assertEquals("NOT_SAME_DEVELOPER", ask("tool", arka = false).getString("error"))
         assertEquals("IPC_OFF", ask("tool").getString("error"))
-        com.zirakusa.familia.hub.HubIpc.enable(true)
+        assertEquals("NEEDS_PERSON", ask("connect").getString("error")); assertFalse(hub.enabled)               // Arka can't switch it on
+        hub.enable(true)
+        assertEquals("NO_SESSION", ask("tool").getString("error"))
+        assertTrue(ask("handshake").getBoolean("ok"))
+        assertTrue(ask("tool", signed = false).getString("error") != null)                                        // never unsigned
         assertEquals(2, JSONObject(ask("tool").getString("response")!!).getInt("id"))
         assertEquals("IPC_ONLY", ask("link").getString("error"))
-        com.zirakusa.familia.hub.HubIpc.enable(false)
+        hub.enable(false)
     }
 }

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import com.zirakusa.familia.hub.HubIpc
 import com.zirakusa.notas.data.Inbox
 import com.zirakusa.notas.data.SqlNoteStore
 import com.zirakusa.notas.mcp.McpMode
@@ -24,7 +25,7 @@ class InboxProvider : ContentProvider() {
         val caller = callingPackage ?: return null
         if (context.packageManager.checkSignatures(context.packageName, caller) != PackageManager.SIGNATURE_MATCH) return null
         val store = SqlNoteStore(context)
-        val id = try { Inbox.add(store, extras.getString("title"), extras.getString("body"), extras.getString("folder"), System.currentTimeMillis()) }
+        val id = try { Inbox.add(store, extras.getString("title"), extras.getString("body"), extras.getString("folder"), System.currentTimeMillis(), caller in HubIpc.ARKA) }
             finally { store.close() }
             ?: return null
         Handler(Looper.getMainLooper()).post { McpMode.onChanged() }

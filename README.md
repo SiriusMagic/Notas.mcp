@@ -3,11 +3,11 @@
 Bloc de notas Android con el aspecto de las notas del teléfono. La meta del proyecto es que una IA (Claude,
 ChatGPT…) pueda **leer y escribir tus notas y tareas** por MCP, igual que Stone, Luma y Calculadora.
 
-> **1.0.0 no se ha probado en un teléfono real.** Todo lo de abajo pasa las pruebas automáticas (Robolectric, con
+> **1.0.1 no se ha probado en un teléfono real.** Todo lo de abajo pasa las pruebas automáticas (Robolectric, con
 > capturas) y compila, pero la grabación, las alarmas a pantalla completa, los PDF, las copias y los widgets solo se
 > han visto en esas pruebas. Si algo falla en tu teléfono, abre un issue.
 
-## Estado (1.0.0)
+## Estado (1.0.1)
 
 - **Pantalla principal:** pestañas Notas | Tareas que se cambian también deslizando, título grande, «+» (pulsación larga:
   nota de imagen, nota con foto, nota de voz o desde plantilla), búsqueda con historial y «Encontrados N resultados»,
@@ -43,18 +43,20 @@ ChatGPT…) pueda **leer y escribir tus notas y tareas** por MCP, igual que Ston
   `notas://nueva` y `notas://nota/{id}`, páginas y nota de bienvenida, y **dos paneles** en pantallas grandes.
 - Widgets: Nota (4×2, 2×2), Notas (4×2, con «Ver todo»), Tareas (2×3) y **Nota de voz (2×2)**, que abre el panel de voz
   (grabar empieza al tocar «Grabar»).
-- **Conexión IPC con Gateway Hub** (Ajustes): tu IA busca, lee y (si le das permiso) escribe tus notas, carpetas y tareas con
-  herramientas `notes_*`, `folders_*` y `tasks_*`; las bloqueadas y la papelera nunca salen, y desde ahí nada se borra para
+- **Conexión IPC con Gateway Hub** (Ajustes): tu IA busca y lee tus notas, carpetas y tareas, y crea nuevas (marcadas «Arka»),
+  con herramientas `notes_*`, `folders_*` y `tasks_*`; los códigos y claves salen tapados. **Cambiar, mover, eliminar y lo demás solo
+  lo propone:** lo lees completo y lo confirmas dentro de Notas; sin notificaciones, no pasa nada. Solo tú enciendes la
+  conexión, por 1, 7 o 30 días. Las bloqueadas y la papelera nunca salen, y desde ahí nada se borra para
   siempre: lo borrado va a la papelera 30 días, y si Arka reemplaza el título o el texto de una nota se guardan los
   reemplazados como versión anterior (solo la última; la tuya se conserva aunque Arka reemplace varias veces seguidas).
 - ✦ «Generar»: tras un toque, el texto elegido va a Arka en el mismo teléfono; Notas no tiene modelos ni claves de IA.
 - Sin permiso de internet, anuncios, cuentas ni nube. Licencia Apache 2.0 ([`LICENSE`](LICENSE)).
 
-APK: [`android/Notas-1.0.0.apk`](android/Notas-1.0.0.apk) (`com.zirakusa.notas`, 16 MB).
+APK: [`android/Notas-1.0.1.apk`](android/Notas-1.0.1.apk) (`com.zirakusa.notas`, 16 MB).
 
 ## Firma (cambia en 1.0.0)
 
-El APK 1.0.0 está firmado con la clave de depuración de este entorno, que **no es la misma** que la de 0.11.1 (no se
+El APK (1.0.0 y siguientes: 1.0.1 se instala encima de 1.0.0) está firmado con la clave de depuración de este entorno, que **no es la misma** que la de 0.11.1 (no se
 pudo conservar la anterior). Android no deja actualizar encima: hay que **desinstalar 0.11.1 y luego instalar 1.0.0**, y
 al desinstalar **se pierden las notas** que no hayas sacado antes.
 

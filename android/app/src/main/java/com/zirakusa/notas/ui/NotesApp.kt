@@ -22,7 +22,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.zirakusa.notas.ui.screens.AskDialog
 import com.zirakusa.notas.ui.screens.BackupActions
+import com.zirakusa.notas.ui.screens.OfferDialog
 import com.zirakusa.notas.ui.screens.BackupScreen
 import com.zirakusa.notas.ui.screens.FoldersScreen
 import com.zirakusa.notas.ui.screens.stamp
@@ -56,6 +58,9 @@ class AppActions(
     var deleting by remember { mutableStateOf<Long?>(null) }
     var naming by remember { mutableStateOf(false) }
     val back = { state.page = Page.MAIN }
+    HubTold()
+    AskDialog(state) { tasks.refresh() }
+    OfferDialog(state)
     if (state.intro) return com.zirakusa.notas.ui.screens.WelcomePages { state.intro = false }
     when (state.page) {
         Page.MAIN -> Unit

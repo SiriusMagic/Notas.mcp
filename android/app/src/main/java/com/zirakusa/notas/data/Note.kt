@@ -25,15 +25,17 @@ data class Note(
     val backdrop: String? = null,
     val backdropBlur: Int = 0,
     val backdropFade: Int = 0,
+    /** Arka created it (it says so on the phone), whoever wrote in it later. */
+    val byArka: Boolean = false,
 )
 
 /** A folder made by the person: [position] in the drawer, a [cover] colour (index in Covers) or a picture [coverFile]. */
-data class Folder(val id: Long = 0, val name: String, val position: Int = 0, val cover: Int = 0, val coverFile: String? = null)
+data class Folder(val id: Long = 0, val name: String, val position: Int = 0, val cover: Int = 0, val coverFile: String? = null, val byArka: Boolean = false)
 
 /** One line of «Tareas». [deletedAt] set = in the tasks' «Eliminadas recientemente» (30 days, can be restored). */
 data class Task(
     val id: Long = 0, val text: String, val done: Boolean = false, val createdAt: Long = 0, val updatedAt: Long = 0,
-    val remindAt: Long? = null, val repeat: Repeat = Repeat.ONCE, val deletedAt: Long? = null,
+    val remindAt: Long? = null, val repeat: Repeat = Repeat.ONCE, val deletedAt: Long? = null, val byArka: Boolean = false,
 )
 
 /**

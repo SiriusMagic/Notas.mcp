@@ -30,16 +30,18 @@ object McpMode {
         prefs = p
         // The old Modo MCP kept a hub token, the relay key and the device id here: gone with it.
         p.edit { listOf("arka", "relay", "device", "redirect", "tokens", "enabled").forEach(::remove) }
-        data = StoreData(SqlNoteStore(app), com.zirakusa.notas.AlarmReminders(app)) { Handler(Looper.getMainLooper()).post { onChanged() } }
+        data = StoreData(SqlNoteStore(app), com.zirakusa.notas.AlarmReminders(app), { Handler(Looper.getMainLooper()).post { onChanged() } }) { AskNotes.post(app, it) }
     }
 
     private var data: NotesData? = null
+    /** One handler for every IPC call, so its 120-a-minute window holds across calls (a new one each time would reset it). */
+    internal val handler by lazy { McpHandler({ listOf(token) }, data!!, BuildConfig.VERSION_NAME) }
 
     /** One JSON-RPC request from Arka (through [HubLinkProvider]). Null before [load]. */
     fun local(body: String): String? {
-        val d = data ?: return null
+        if (data == null) return null
         return kotlinx.coroutines.runBlocking {
-            McpHandler({ listOf(token) }, d, BuildConfig.VERSION_NAME).handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${token.secret}"), emptyMap(), body).body
+            handler.handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${token.secret}"), emptyMap(), body).body
         }
     }
 
@@ -47,13 +49,13 @@ object McpMode {
 
 /** The real notes for the tools: the phone's database and alarms; every change is announced through [changed]. */
 class StoreData(private val store: NoteStore, private val alarms: com.zirakusa.notas.ui.ReminderScheduler? = null,
-    private val changed: () -> Unit = {}) : NotesData {
+    private val changed: () -> Unit = {}, private val asker: (Confirm) -> Boolean = { false }) : NotesData {
     constructor(store: NoteStore, changed: () -> Unit) : this(store, null, changed)
     override fun notes(): List<Note> = store.notes()
     override fun folders(): List<Folder> = store.folders()
     override fun tasks(): List<Task> = store.tasks()
     override fun saveNote(note: Note) = store.save(note).also { changed() }
-    override fun addFolder(name: String) = store.addFolder(name).also { changed() }
+    override fun addFolder(name: String, byArka: Boolean) = store.addFolder(name, byArka).also { changed() }
     override fun saveTask(task: Task) = store.saveTask(task).also { changed() }
     override fun keepPrevious(version: com.zirakusa.notas.data.PreviousVersion) = store.keepPrevious(version)
     override fun previousVersion(noteId: Long) = store.previousVersion(noteId)
@@ -65,4 +67,15 @@ class StoreData(private val store: NoteStore, private val alarms: com.zirakusa.n
         if (at == null) a.cancel(kind, id) else a.set(kind, id, at, text)
     }
     override fun lastBackup(): Pair<Long, Long>? = com.zirakusa.notas.data.BackupInfo.read(store)
+    override fun ask(confirm: Confirm) = asker(confirm)
+
+    private val made = ArrayDeque<Long>()
+    /** At most [CREATE_MAX] new things every ten minutes. */
+    override fun mayCreate(): Boolean = synchronized(made) {
+        val at = android.os.SystemClock.elapsedRealtime()
+        while (made.isNotEmpty() && at - made.first() >= PendingAsks.WINDOW_MS) made.removeFirst()
+        if (made.size >= CREATE_MAX) false else made.add(at)
+    }
+
+    companion object { const val CREATE_MAX = 40 }
 }

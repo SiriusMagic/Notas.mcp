@@ -135,7 +135,7 @@
     <string name="more_section">Más</string>
     <string name="add_widget">Añadir widget</string>
     <string name="feedback">Comentarios</string>
-    <string name="privacy_text">Tus notas, tareas, fotos, dibujos y grabaciones se guardan solo en este teléfono y no van a copias en la nube. Notas no tiene anuncios, cuentas ni estadísticas, y no tiene permiso de internet. El reconocimiento de texto y el dictado se hacen en el teléfono. El micrófono solo se usa cuando tocas «Grabar». Lo que compartes (texto, PDF, imagen) y las copias locales que creas salen de la app hacia donde tú elijas y siguen existiendo aunque la desinstales; si incluyes notas bloqueadas en una copia, quien tenga el archivo puede leerlas. Solo si activas el Modo MCP, una IA de este teléfono conectada por Gateway Hub (familia › hub) puede leer (y, si le das permiso, cambiar) tus notas y tareas; las notas bloqueadas y la papelera nunca salen por ahí, y desde Arka nada se borra para siempre: lo borrado va a «Eliminadas recientemente» 30 días, y si Arka reemplaza el título o el texto de una nota, el título y el texto reemplazados quedan como «Versión anterior» (solo la última; la tuya se conserva aunque Arka reemplace varias veces seguidas). ✦ «Generar» manda el texto elegido a Arka en este teléfono solo cuando lo tocas; Notas no tiene modelos de IA ni claves.</string>
+    <string name="privacy_text">Tus notas, tareas, fotos, dibujos y grabaciones se guardan solo en este teléfono y no van a copias en la nube. Notas no tiene anuncios, cuentas ni estadísticas, y no tiene permiso de internet. El reconocimiento de texto y el dictado se hacen en el teléfono. El micrófono solo se usa cuando tocas «Grabar». Lo que compartes (texto, PDF, imagen) y las copias locales que creas salen de la app hacia donde tú elijas y siguen existiendo aunque la desinstales; si incluyes notas bloqueadas en una copia, quien tenga el archivo puede leerlas. Solo si enciendes la conexión con Gateway Hub dentro de Notas, y por los días que elijas, una IA de este teléfono puede leer tus notas y tareas (con los códigos y claves que se reconocen tapados) y crear nuevas; cambiar o eliminar lo que ya tienes solo lo propone y lo confirmas tú aquí; las notas bloqueadas y la papelera nunca salen por ahí, y desde Arka nada se borra para siempre: lo borrado va a «Eliminadas recientemente» 30 días, y si Arka reemplaza el título o el texto de una nota, el título y el texto reemplazados quedan como «Versión anterior» (solo la última; la tuya se conserva aunque Arka reemplace varias veces seguidas). ✦ «Generar» manda el texto elegido a Arka en este teléfono solo cuando lo tocas; Notas no tiene modelos de IA ni claves.</string>
     <string name="mcp_status_off">Apagado</string>
     <string name="widget_note">Nota</string>
     <string name="widget_notes">Notas</string>
@@ -388,4 +388,43 @@
     <string name="intro_private_title">Todo queda en tu teléfono</string>
     <string name="intro_private_text">Sin cuentas, sin nube y sin internet. Las notas bloqueadas piden el bloqueo del teléfono.</string>
     <string name="backup_files_too_big">La copia es demasiado grande (sus archivos pasan de 2 GB).</string>
+    <!-- What an AI asks, answered only here (1.0.1). -->
+    <string name="by_arka">Arka</string>
+    <string name="made_by_arka">Creada por Arka</string>
+    <string name="locked_note">Nota bloqueada</string>
+    <string name="channel_arka">Peticiones de Arka</string>
+    <string name="ask_hint">Toca para verlo entero en Notas y decidir. Si no lo confirmas tú, no cambia nada.</string>
+    <string name="ask_update">Arka quiere cambiar una nota</string>
+    <string name="ask_move">Arka quiere mover una nota de carpeta</string>
+    <string name="ask_pin">Arka quiere fijar una nota</string>
+    <string name="ask_unpin">Arka quiere dejar de fijar una nota</string>
+    <string name="ask_delete">Arka quiere eliminar una nota</string>
+    <string name="ask_reminder">Arka quiere cambiar un recordatorio</string>
+    <string name="ask_style">Arka quiere cambiar el estilo de una nota</string>
+    <string name="ask_task_done">Arka quiere marcar una tarea como hecha</string>
+    <string name="ask_task_undo">Arka quiere marcar una tarea como pendiente</string>
+    <string name="ask_task_delete">Arka quiere eliminar una tarea</string>
+    <string name="ask_folder_rename">Arka quiere cambiar el nombre de una carpeta</string>
+    <string name="ask_folder_cover">Arka quiere cambiar la portada de una carpeta</string>
+    <string name="ask_folder_order">Arka quiere cambiar el orden de las carpetas</string>
+    <string name="ask_note">Nota</string>
+    <string name="ask_task">Tarea</string>
+    <string name="ask_now">Ahora</string>
+    <string name="ask_then">Quedará así</string>
+    <string name="ask_append">Se añade al final</string>
+    <string name="ask_previous">Lo de ahora se guarda como «Versión anterior» (⋮).</string>
+    <string name="ask_trash">Irá a «Eliminadas recientemente»: puedes restaurarla durante 30 días.</string>
+    <string name="ask_no_reminder">Sin recordatorio</string>
+    <plurals name="ask_attachments">
+        <item quantity="one">Con %1$d foto, dibujo o grabación.</item>
+        <item quantity="many">Con %1$d fotos, dibujos o grabaciones.</item>
+        <item quantity="other">Con %1$d fotos, dibujos o grabaciones.</item>
+    </plurals>
+    <string name="confirm">Confirmar</string>
+    <string name="ask_no">No</string>
+    <string name="ask_gone">Esa petición ya no está. Pídela de nuevo si la necesitas.</string>
+    <string name="ask_changed">No se hizo nada: algo cambió después de mostrártelo. Pídelo de nuevo.</string>
+    <string name="ask_done">Hecho</string>
+    <string name="offer_title">¿Guardar este texto como una nota nueva?</string>
+    <string name="offer_save">Guardar</string>
 </resources>

@@ -90,10 +90,11 @@ class CardActions(val date: (Note) -> String, val selected: Set<Long>, val selec
 @Composable private fun Header(text: String) = Text(text, Modifier.padding(top = 6.dp, bottom = 2.dp, start = 4.dp), color = NotesColors.Muted,
     fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
 
-/** Small icons: locked, reminder, recordings, photos, checklist progress. */
+/** «Arka» on what it created, and small icons: locked, reminder, recordings, photos, checklist progress. */
 @Composable private fun Marks(note: Note, a: CardActions, tint: Color) = Row(verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
     val kinds = a.marks(note)
+    if (note.byArka) Text(stringResource(R.string.by_arka), color = tint, fontSize = 12.sp)
     if (note.locked) Icon(Icons.Outlined.Lock, stringResource(R.string.locked), Modifier.size(15.dp), tint = tint)
     if (note.remindAt != null) Icon(Icons.Outlined.Alarm, stringResource(R.string.reminder), Modifier.size(15.dp), tint = tint)
     if (Attachment.Kind.AUDIO in kinds) Icon(Icons.Outlined.GraphicEq, stringResource(R.string.voice_note), Modifier.size(15.dp), tint = tint)

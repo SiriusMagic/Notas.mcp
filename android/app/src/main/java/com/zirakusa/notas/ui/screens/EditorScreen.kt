@@ -98,6 +98,7 @@ fun stamp(millis: Long, pattern: String): String = Instant.ofEpochMilli(millis).
                     else stamp(e.note.updatedAt.takeIf { it > 0 } ?: now, "dd/MM/yyyy, HH:mm")
                     Text(info, color = skin.muted, fontSize = 14.sp)
                     Text("  ·  " + pluralStringResource(R.plurals.words, e.words, e.words), color = skin.muted, fontSize = 14.sp)
+                    if (e.note.byArka) Text("  ·  " + stringResource(R.string.made_by_arka), color = skin.muted, fontSize = 14.sp)
                     if (e.note.locked) Icon(Icons.Outlined.Lock, stringResource(R.string.locked), Modifier.padding(start = 8.dp).size(16.dp), tint = skin.muted)
                 }
                 e.note.remindAt?.let { at -> ReminderRow(at, e.note.repeat, e.note.alarm, { panel = Panel.REMIND }) { removeReminder = true } }

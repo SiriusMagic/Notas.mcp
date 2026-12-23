@@ -88,7 +88,9 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         if (kind == NotesState.SUMMARY) return summary(context, store, manager)
         val (text, alarm) = when (kind) {
-            NotesState.NOTE -> store.notes().firstOrNull { it.id == id && it.deletedAt == null }?.let { NotesRules.displayTitle(it) to it.alarm }
+            NotesState.NOTE -> store.notes().firstOrNull { it.id == id && it.deletedAt == null }
+                // What is behind the phone's lock doesn't show in a notification or over the lock screen.
+                ?.let { (if (it.locked) context.getString(R.string.locked_note) else NotesRules.displayTitle(it)) to it.alarm }
             else -> store.tasks().firstOrNull { it.id == id && !it.done }?.let { it.text to false }
         } ?: return
         next(context, store, kind, id)

@@ -164,6 +164,7 @@ private fun sectionName(s: NotesRules.TaskSection) = when (s) {
         Column {
             Text(task.text, fontSize = 18.sp, color = if (task.done) NotesColors.Muted else NotesColors.Text,
                 textDecoration = if (task.done) TextDecoration.LineThrough else null)
+            if (task.byArka) Text(stringResource(R.string.by_arka), color = NotesColors.Muted, fontSize = 13.sp)
             task.remindAt?.let { Text(when_(it), color = NotesColors.Accent, fontSize = 13.sp) }
         }
     }

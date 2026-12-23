@@ -81,6 +81,8 @@ class MigrationTest {
             db.execSQL("CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, remind_at INTEGER, repeat TEXT NOT NULL DEFAULT 'once')")
             db.execSQL("CREATE TABLE notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL, folder_id INTEGER, locked INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, color INTEGER NOT NULL DEFAULT 0, remind_at INTEGER, repeat TEXT NOT NULL DEFAULT 'once', alarm INTEGER NOT NULL DEFAULT 0, paper TEXT NOT NULL DEFAULT 'none', backdrop TEXT, backdrop_blur INTEGER NOT NULL DEFAULT 0, backdrop_fade INTEGER NOT NULL DEFAULT 0)")
             db.execSQL("CREATE TABLE attachments (id INTEGER PRIMARY KEY AUTOINCREMENT, note_id INTEGER NOT NULL, kind TEXT NOT NULL, file TEXT NOT NULL, created_at INTEGER NOT NULL, duration_ms INTEGER NOT NULL DEFAULT 0)")
+            db.execSQL("CREATE TABLE folders (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, cover INTEGER NOT NULL DEFAULT 0, cover_file TEXT)")
+            db.execSQL("INSERT INTO folders (name) VALUES ('Obra')")
             db.execSQL("INSERT INTO tasks (text, created_at, updated_at) VALUES ('Cable 8', 1, 1)")
             db.execSQL("INSERT INTO notes (title, body, created_at, updated_at) VALUES ('Hh', 'Cajetines', 1, 2)")
             db.version = 3
@@ -88,6 +90,9 @@ class MigrationTest {
         val store = SqlNoteStore(context, "v3.db")
         val t = store.tasks().single()
         assertNull(t.deletedAt)
+        // 1.0.1: nothing from before counts as made by Arka, and what it makes keeps the mark.
+        assertTrue(!t.byArka && !store.notes().single().byArka && !store.folders().single().byArka)
+        store.addFolder("Viaje", byArka = true); assertTrue(store.folders().last().byArka)
         store.saveTask(t.copy(deletedAt = 5))
         assertTrue(store.tasks().isEmpty()); assertEquals(5L, store.trashedTasks().single().deletedAt)
         val note = store.notes().single()

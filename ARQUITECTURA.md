@@ -1,6 +1,6 @@
 # Arquitectura de Notas
 
-> 1.0.0 no se ha probado en un teléfono real (solo pruebas automáticas).
+> 1.0.1 no se ha probado en un teléfono real (solo pruebas automáticas).
 
 Carpeta = package (`android/app/src/main/java/com/zirakusa/notas/`):
 
@@ -36,6 +36,18 @@ Reglas:
 - Las notas son texto con marcas sencillas (`# `, `**`, `☐ `, `| |`, `> `, `---`, `[size=N]`, `[color=#…]`, `[bg=#…]`, `[center]`, `[right]`, tabuladores, `[img:archivo]`, `[audio:archivo]`…): así se buscan, se comparten y una IA las lee tal
   cual. El formato solo se dibuja (`NoteFormat`).
 - Sin permiso de internet (se quita también el que añade ML Kit); las herramientas llegan a Arka por IPC. ML Kit no envía estadísticas (backend «cct» quitado).
+
+## Lo que pide y lo que ve la IA (1.0.1)
+- `mcp/NotesTools.kt`: las lecturas y lo nuevo (`notes_create`, `tasks_create`, `folders_create`: columna `by_arka`, 40 cada
+  diez minutos) son inmediatos. Lo que cambia algo que ya existe está en `NotesTools.ASKING` y solo pregunta.
+- `mcp/Asks.kt` (`Confirm`, `PendingAsks`: 3 a la vez, 5 cada diez minutos, 15 minutos, un solo uso), `mcp/AskNotes.kt` (la
+  notificación, que solo abre `MainActivity` con `EXTRA_ASK`), `mcp/Change.kt` (qué haría, antes y después, y hacerlo),
+  `ui/AskDesk.kt` (recalcula al aceptar: si no es lo que se vio, nada) y `ui/screens/AskScreen.kt` (lo que se lee).
+- `data/Veil.kt`: única puerta de los textos que salen a Arka (`NotesTools`) y a Inicio (`SummaryLines`), con el detector
+  `data/Secrets.kt` de SMS. La búsqueda de la IA mira el texto ya tapado. ✦ «Generar» no pasa por ahí: manda lo que la
+  persona elige con un toque.
+- `MainActivity.handle`: cualquier app puede mandar esos intents, así que solo abren pantallas; `AsksTest` lo ataca.
+  `InboxProvider` («Guardar en Notas» de la familia) solo añade, con firma, y no depende del permiso con caducidad.
 
 ## Ajustes compartidos (módulo `familia/`)
 Notas pone sus propios textos de privacidad y licencias en `app/src/main/assets/familia/` (tapan los compartidos) y pasa `mcp = false`.

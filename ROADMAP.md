@@ -1,6 +1,7 @@
 # Hoja de ruta
 
-## Pendiente de 1.0.0
+## Pendiente
+- Probar en un teléfono real lo de 1.0.1: las notificaciones de lo que pide Arka, su confirmación con notas largas y la conexión que caduca.
 - **Probar en un teléfono real** la grabación, la alarma a pantalla completa, los PDF, las copias y los widgets (hoy solo
   hay pruebas automáticas).
 - Casillas de una nota enlazadas con la lista de Tareas (hoy el avance `2/5` se ve en la tarjeta, pero no se crean tareas).

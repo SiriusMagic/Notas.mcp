@@ -82,7 +82,7 @@ import com.zirakusa.notas.ui.NotesState
             if (at != null) platform.allowNotifications(); state.remindOpen(at, repeat, alarm); close() }, close)
         Panel.SHARE -> SharePanel(platform, state.watermark, close)
         Panel.VOICE -> VoicePanel(platform, onRecord = { onPanel(Panel.RECORD) }, onDone = close)
-        Panel.RECORD -> RecordPanel(platform, { file, ms -> state.attach(com.zirakusa.notas.data.Attachment.Kind.AUDIO, file, ms) }, state.attachmentDir, close)
+        Panel.RECORD -> { androidx.compose.runtime.DisposableEffect(Unit) { state.recording = true; onDispose { state.recording = false } }; RecordPanel(platform, { file, ms -> state.attach(com.zirakusa.notas.data.Attachment.Kind.AUDIO, file, ms) }, state.attachmentDir, close) }
         Panel.MINDMAP -> MindMapView(e.draft.title, e.draft.body, close)
         Panel.MENU -> NoteMenu(
             e, created = stampCreated(e.note.createdAt.takeIf { it > 0 } ?: now),

@@ -135,7 +135,7 @@
     <string name="more_section">More</string>
     <string name="add_widget">Add widget</string>
     <string name="feedback">Feedback</string>
-    <string name="privacy_text">Your notes, tasks, photos, drawings and recordings are kept only on this phone and are not backed up to the cloud. Notes has no ads, accounts or analytics, and no internet permission. Text recognition and dictation run on the phone. The microphone is only used when you tap «Record». What you share (text, PDF, picture) and the local backups you make leave the app to where you choose and stay even if you uninstall it; if you include locked notes in a backup, whoever has the file can read them. Only if you turn on MCP mode can an AI on this phone connected through Gateway Hub (familia › hub) read (and, if you allow it, change) your notes and tasks; locked notes and the trash never leave that way, and nothing is deleted for good from Arka: what it deletes goes to «Recently deleted» for 30 days, and if Arka replaces a note\'s title or text, the replaced title and text stay as its «Previous version» (only the latest one; yours is kept even if Arka replaces it several times in a row). ✦ «Generate» sends the chosen text to Arka on this phone only when you tap it; Notes has no AI models or keys.</string>
+    <string name="privacy_text">Your notes, tasks, photos, drawings and recordings are kept only on this phone and are not backed up to the cloud. Notes has no ads, accounts or analytics, and no internet permission. Text recognition and dictation run on the phone. The microphone is only used when you tap «Record». What you share (text, PDF, picture) and the local backups you make leave the app to where you choose and stay even if you uninstall it; if you include locked notes in a backup, whoever has the file can read them. Only if you turn on the connection with Gateway Hub inside Notes, and for the days you choose, can an AI on this phone read your notes and tasks (with the codes and passwords it recognises hidden) and create new ones; it can only ask to change or delete what you already have, and you confirm it here; locked notes and the trash never leave that way, and nothing is deleted for good from Arka: what it deletes goes to «Recently deleted» for 30 days, and if Arka replaces a note\'s title or text, the replaced title and text stay as its «Previous version» (only the latest one; yours is kept even if Arka replaces it several times in a row). ✦ «Generate» sends the chosen text to Arka on this phone only when you tap it; Notes has no AI models or keys.</string>
     <string name="mcp_status_off">Off</string>
     <string name="widget_note">Note</string>
     <string name="widget_notes">Notes</string>
@@ -381,4 +381,42 @@
     <string name="intro_private_title">Everything stays on your phone</string>
     <string name="intro_private_text">No accounts, no cloud and no internet. Locked notes ask for the phone\'s lock.</string>
     <string name="backup_files_too_big">The backup is too big (its files are over 2 GB).</string>
+    <!-- What an AI asks, answered only here (1.0.1). -->
+    <string name="by_arka">Arka</string>
+    <string name="made_by_arka">Created by Arka</string>
+    <string name="locked_note">Locked note</string>
+    <string name="channel_arka">Arka\'s requests</string>
+    <string name="ask_hint">Tap to read it whole in Notes and decide. Unless you confirm it, nothing changes.</string>
+    <string name="ask_update">Arka wants to change a note</string>
+    <string name="ask_move">Arka wants to move a note to another folder</string>
+    <string name="ask_pin">Arka wants to pin a note</string>
+    <string name="ask_unpin">Arka wants to unpin a note</string>
+    <string name="ask_delete">Arka wants to delete a note</string>
+    <string name="ask_reminder">Arka wants to change a reminder</string>
+    <string name="ask_style">Arka wants to change a note\'s style</string>
+    <string name="ask_task_done">Arka wants to mark a task as done</string>
+    <string name="ask_task_undo">Arka wants to mark a task as pending</string>
+    <string name="ask_task_delete">Arka wants to delete a task</string>
+    <string name="ask_folder_rename">Arka wants to rename a folder</string>
+    <string name="ask_folder_cover">Arka wants to change a folder\'s cover</string>
+    <string name="ask_folder_order">Arka wants to change the order of the folders</string>
+    <string name="ask_note">Note</string>
+    <string name="ask_task">Task</string>
+    <string name="ask_now">Now</string>
+    <string name="ask_then">It will be</string>
+    <string name="ask_append">Added at the end</string>
+    <string name="ask_previous">What is there now is kept as «Previous version» (⋮).</string>
+    <string name="ask_trash">It goes to «Recently deleted»: you can restore it for 30 days.</string>
+    <string name="ask_no_reminder">No reminder</string>
+    <plurals name="ask_attachments">
+        <item quantity="one">With %1$d photo, drawing or recording.</item>
+        <item quantity="other">With %1$d photos, drawings or recordings.</item>
+    </plurals>
+    <string name="confirm">Confirm</string>
+    <string name="ask_no">No</string>
+    <string name="ask_gone">That request is no longer there. Ask for it again if you need it.</string>
+    <string name="ask_changed">Nothing was done: something changed after it was shown to you. Ask for it again.</string>
+    <string name="ask_done">Done</string>
+    <string name="offer_title">Keep this text as a new note?</string>
+    <string name="offer_save">Save</string>
 </resources>

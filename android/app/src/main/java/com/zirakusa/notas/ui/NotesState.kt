@@ -431,6 +431,24 @@ class NotesState(
 
     private fun reload() { notes = store.notes(); folders = store.folders(); kinds = readKinds(); onChange() }
 
+    /** What an AI asked, to read and decide. */
+    val asks = AskDesk(this, object : com.zirakusa.notas.mcp.NotesData by com.zirakusa.notas.mcp.StoreData(store, reminders) { override fun now() = clock() })
+    /** Ajustes opens on «Conexión IPC con Gateway Hub» (from the notification Arka's request leaves). */
+    var openHub by mutableStateOf(false)
+    /** A voice note is being recorded: nothing from outside may close it (it would be lost). */
+    var recording by mutableStateOf(false)
+    /** Text another app sent to keep as a note: only a tap here does it. */
+    var offered by mutableStateOf<String?>(null)
+
+    /** The person accepted a question: everything is read again, also the note they have open ([id]). */
+    internal fun changedByAsk(id: Long?) {
+        reload()
+        val e = editing ?: return
+        if (id == null || e.note.id != id) return
+        editing = null
+        notes.firstOrNull { it.id == id && it.deletedAt == null }?.let(::open)
+    }
+
     /** Reads everything again (an AI changed the notes through MCP). */
     fun refresh() { notes = store.notes(); folders = store.folders(); kinds = readKinds() }
 
