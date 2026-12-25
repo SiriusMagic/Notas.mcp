@@ -23,6 +23,30 @@ object AiText {
         PERMISSION_DENIED, UNAVAILABLE,
     }
 
+    /**
+     * What Arka 2 adds in `message` to a status, when the person can do something about it. Arka 1.1.2 says none of the
+     * first four: then the screen explains the status alone.
+     */
+    enum class Cause {
+        /** Arka is closed, or open without a model loaded. */
+        OPEN_ARKA,
+        /** The person is using Arka's model. */
+        BUSY,
+        TOO_LONG,
+        /** Arka is already writing other texts. */
+        TOO_MANY,
+        /** The model stopped half way or broke (not the same as an answer that changed the text). */
+        UNFINISHED,
+    }
+
+    fun cause(r: Reply): Cause? = when (r.status) {
+        Status.NO_MODEL_AVAILABLE -> when (r.message) { "open_arka" -> Cause.OPEN_ARKA; "busy" -> Cause.BUSY; else -> null }
+        Status.INVALID_REQUEST -> Cause.TOO_LONG.takeIf { r.message == "too_long_for_model" }
+        Status.TIMEOUT -> Cause.TOO_MANY.takeIf { r.message == "too_many" }
+        Status.MODEL_ERROR -> Cause.UNFINISHED.takeIf { r.message != null && !r.message.startsWith("integrity_") }
+        else -> null
+    }
+
     /** The part of the note that is sent: the selection, or the whole text when nothing is selected. */
     data class Target(val start: Int, val end: Int, val text: String) {
         fun whole(body: String) = start == 0 && end == body.length
@@ -33,6 +57,8 @@ object AiText {
         val trackingId: String? = null, val message: String? = null, val elapsedMs: Long = 0,
     )
 
+    /** Arka's own name for its rules, always in Spanish: the screen says it in the phone's language. */
+    const val RULES = "Reglas de Arka"
     const val SOURCE = "notes"
     const val MAX_TEXT = 20_000
     const val MAX_INSTRUCTIONS = 300

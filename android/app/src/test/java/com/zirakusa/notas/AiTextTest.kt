@@ -83,4 +83,14 @@ class AiTextTest {
         assertTrue("request=notas-1" in line && "op=organize" in line && "status=SUCCESS" in line && "engine=rules" in line && "tracking=arka-9" in line)
         assertFalse("papa" in line.lowercase() || "secreta" in line)
     }
+
+    @Test fun theCauseOnlyWhenArkaSaysOne() {
+        fun cause(status: String, message: String?) = AiText.cause(AiText.reply(org.json.JSONObject().put("status", status).put("message", message ?: org.json.JSONObject.NULL).toString()))
+        assertEquals(AiText.Cause.OPEN_ARKA, cause("NO_MODEL_AVAILABLE", "open_arka"))
+        assertEquals(AiText.Cause.UNFINISHED, cause("MODEL_ERROR", "native"))
+        // Arka 1.1.2, or a word from a newer one: the status alone.
+        for (m in listOf("no_engine", "OPEN_ARKA", null)) assertEquals(null, cause("NO_MODEL_AVAILABLE", m))
+        assertEquals(null, cause("MODEL_ERROR", null))
+        assertEquals(null, cause("QUOTA_EXCEEDED", "busy"))
+    }
 }

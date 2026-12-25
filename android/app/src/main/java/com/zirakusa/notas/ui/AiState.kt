@@ -18,6 +18,8 @@ interface AiClient {
     suspend fun transform(request: String): String?
     /** Asks Arka to stop [requestId]; returns at once (never blocks the screen). */
     fun cancel(requestId: String) = Unit
+    /** «Abrir Arka», from a failure that needs it. */
+    fun openArka() = Unit
     /** Diagnostics: one line per request, without the note's text. */
     fun log(line: String) = Unit
 
@@ -42,7 +44,7 @@ class AiState(
         data object Empty : Step
         data class Working(val action: AiText.Action) : Step
         data class Preview(val action: AiText.Action, val text: String, val engineName: String?) : Step
-        data class Failed(val action: AiText.Action, val status: AiText.Status) : Step
+        data class Failed(val action: AiText.Action, val status: AiText.Status, val cause: AiText.Cause? = null) : Step
     }
 
     var step by mutableStateOf<Step>(Step.Choose); private set
@@ -89,7 +91,7 @@ class AiState(
             step = when (reply.status) {
                 AiText.Status.SUCCESS -> Step.Preview(chosen, reply.text.orEmpty(), reply.engineName)
                 AiText.Status.CANCELLED -> Step.Choose
-                else -> Step.Failed(chosen, reply.status)
+                else -> Step.Failed(chosen, reply.status, AiText.cause(reply))
             }
         }
     }

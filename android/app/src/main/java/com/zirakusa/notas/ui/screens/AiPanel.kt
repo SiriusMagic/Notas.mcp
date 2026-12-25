@@ -43,6 +43,7 @@ import com.zirakusa.familia.ui.FamiliaSkeleton
 import com.zirakusa.notas.R
 import com.zirakusa.notas.data.AiText
 import com.zirakusa.notas.data.AiText.Action
+import com.zirakusa.notas.data.AiText.Cause
 import com.zirakusa.notas.data.AiText.Status
 import com.zirakusa.notas.ui.AiClient
 import com.zirakusa.notas.ui.AiState
@@ -86,10 +87,12 @@ import kotlinx.coroutines.launch
             }
             is Step.Preview -> Preview(step, ai, e, onDone)
             is Step.Failed -> {
-                Text(stringResource(problem(step.status)), fontSize = 16.sp)
+                Text(stringResource(problem(step)), fontSize = 16.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (step.status != Status.NO_MODEL_AVAILABLE && step.status != Status.PERMISSION_DENIED) {
-                        Chip(stringResource(R.string.ai_retry), accent = true, onClick = ai::retry)
+                    val open = step.status == Status.NO_MODEL_AVAILABLE && step.cause != Cause.BUSY
+                    if (open) Chip(stringResource(R.string.ai_open), accent = true, onClick = client::openArka)
+                    if (step.status != Status.PERMISSION_DENIED && step.cause != Cause.TOO_LONG) {
+                        Chip(stringResource(R.string.ai_retry), accent = !open, onClick = ai::retry)
                     }
                     Chip(stringResource(R.string.cancel), onClick = ai::discard)
                 }
@@ -132,7 +135,7 @@ import kotlinx.coroutines.launch
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var copied by remember(step) { mutableStateOf(false) }
-    val by = step.engineName?.let { stringResource(R.string.ai_by, it) }
+    val by = step.engineName?.let { stringResource(R.string.ai_by, if (it == AiText.RULES) stringResource(R.string.ai_rules) else it) }
     Text(listOfNotNull(stringResource(label(step.action)), by).joinToString(" · "), color = NotesColors.Muted, fontSize = 14.sp)
     Box(Modifier.fillMaxWidth().heightIn(max = 280.dp).clip(RoundedCornerShape(16.dp)).background(NotesColors.Chip)
         .verticalScroll(rememberScrollState()).padding(14.dp)) {
@@ -166,6 +169,15 @@ private fun label(a: Action) = when (a) {
     Action.EXPAND -> R.string.ai_expand
     Action.CORRECT -> R.string.ai_correct
     Action.CUSTOM -> R.string.ai_custom
+}
+
+private fun problem(f: Step.Failed) = when (f.cause) {
+    Cause.OPEN_ARKA -> R.string.ai_open_arka
+    Cause.BUSY -> R.string.ai_busy
+    Cause.TOO_LONG -> R.string.ai_too_long
+    Cause.TOO_MANY -> R.string.ai_too_many
+    Cause.UNFINISHED -> R.string.ai_unfinished
+    null -> problem(f.status)
 }
 
 private fun problem(s: Status) = when (s) {

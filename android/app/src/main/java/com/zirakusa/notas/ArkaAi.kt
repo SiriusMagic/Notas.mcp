@@ -1,6 +1,7 @@
 package com.zirakusa.notas
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.core.net.toUri
@@ -26,6 +27,11 @@ class ArkaAi(context: Context) : AiClient {
 
     override fun cancel(requestId: String) {
         io.launch { call(CANCEL, requestId) }
+    }
+
+    override fun openArka() {
+        val open = AUTHORITIES.firstNotNullOfOrNull { app.packageManager.getLaunchIntentForPackage(it.removeSuffix(".text")) } ?: return
+        runCatching { app.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     override fun log(line: String) {

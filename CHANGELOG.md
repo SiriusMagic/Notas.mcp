@@ -1,3 +1,17 @@
+# Notas 1.0.2: ✦ Generar dice por qué no pudo
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con respuestas de Arka simuladas.
+
+- **Con Arka 2, Notas explica qué falta.** Arka cerrada o sin modelo, el modelo en uso, un texto de más de 6.000 letras,
+  otros textos a la vez o un texto a medias tienen cada uno su mensaje. Antes salía «No hay ningún modelo activo» o
+  «Actualiza Arka» aunque no fuera eso.
+- **«Abrir Arka»** cuando hace falta entrar en Arka, y «Reintentar» al volver.
+- Con Arka 1.1.2 sigue igual, salvo el mensaje de «sin modelo»: ahora dice también que el texto puede ser demasiado largo.
+- En inglés, las reglas de Arka salen como «Arka's rules».
+- Sin permisos nuevos. La nota solo cambia si aceptas.
+
+**MCP e intenciones:** ninguna nueva. Son mensajes y botones de la pantalla; no hay nada que la IA pueda pedir.
+
 # Notas 1.0.1: Arka propone, tú confirmas dentro de Notas
 
 > **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con notas inventadas y ataques simulados.

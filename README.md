@@ -3,11 +3,11 @@
 Bloc de notas Android con el aspecto de las notas del teléfono. La meta del proyecto es que una IA (Claude,
 ChatGPT…) pueda **leer y escribir tus notas y tareas** por MCP, igual que Stone, Luma y Calculadora.
 
-> **1.0.1 no se ha probado en un teléfono real.** Todo lo de abajo pasa las pruebas automáticas (Robolectric, con
+> **1.0.2 no se ha probado en un teléfono real.** Todo lo de abajo pasa las pruebas automáticas (Robolectric, con
 > capturas) y compila, pero la grabación, las alarmas a pantalla completa, los PDF, las copias y los widgets solo se
 > han visto en esas pruebas. Si algo falla en tu teléfono, abre un issue.
 
-## Estado (1.0.1)
+## Estado (1.0.2)
 
 - **Pantalla principal:** pestañas Notas | Tareas que se cambian también deslizando, título grande, «+» (pulsación larga:
   nota de imagen, nota con foto, nota de voz o desde plantilla), búsqueda con historial y «Encontrados N resultados»,
@@ -52,11 +52,11 @@ ChatGPT…) pueda **leer y escribir tus notas y tareas** por MCP, igual que Ston
 - ✦ «Generar»: tras un toque, el texto elegido va a Arka en el mismo teléfono; Notas no tiene modelos ni claves de IA.
 - Sin permiso de internet, anuncios, cuentas ni nube. Licencia Apache 2.0 ([`LICENSE`](LICENSE)).
 
-APK: [`android/Notas-1.0.1.apk`](android/Notas-1.0.1.apk) (`com.zirakusa.notas`, 16 MB).
+APK: [`android/Notas-1.0.2.apk`](android/Notas-1.0.2.apk) (`com.zirakusa.notas`, 16 MB).
 
 ## Firma (cambia en 1.0.0)
 
-El APK (1.0.0 y siguientes: 1.0.1 se instala encima de 1.0.0) está firmado con la clave de depuración de este entorno, que **no es la misma** que la de 0.11.1 (no se
+El APK (1.0.0 y siguientes: 1.0.2 se instala encima de 1.0.0 y 1.0.1) está firmado con la clave de depuración de este entorno, que **no es la misma** que la de 0.11.1 (no se
 pudo conservar la anterior). Android no deja actualizar encima: hay que **desinstalar 0.11.1 y luego instalar 1.0.0**, y
 al desinstalar **se pierden las notas** que no hayas sacado antes.
 

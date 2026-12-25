@@ -1,6 +1,7 @@
 # Hoja de ruta
 
 ## Pendiente
+- Probar en un teléfono real ✦ «Generar» con Arka 2: cerrada, en segundo plano, ocupada y sin modelo (1.0.2).
 - Probar en un teléfono real lo de 1.0.1: las notificaciones de lo que pide Arka, su confirmación con notas largas y la conexión que caduca.
 - **Probar en un teléfono real** la grabación, la alarma a pantalla completa, los PDF, las copias y los widgets (hoy solo
   hay pruebas automáticas).

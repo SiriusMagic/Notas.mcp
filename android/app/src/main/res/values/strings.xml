@@ -95,7 +95,14 @@
     <string name="ai_regenerate">Regenerar</string>
     <string name="ai_retry">Reintentar</string>
     <string name="ai_empty">Escribe o selecciona un texto primero.</string>
-    <string name="ai_no_model">No hay ningún modelo activo. Activa un modelo en Arka (Asistente › Modelos) para usar esta función.</string>
+    <string name="ai_no_model">Arka no tiene un modelo listo para este texto. Activa uno en Arka (Asistente › Modelos) o selecciona una parte más corta.</string>
+    <string name="ai_open_arka">Abre Arka, carga un modelo en el chat y vuelve.</string>
+    <string name="ai_busy">Arka está usando el modelo ahora. Espera a que termine y vuelve a intentarlo.</string>
+    <string name="ai_too_long">El texto es demasiado largo para el modelo del teléfono: hasta 6.000 letras. Selecciona una parte.</string>
+    <string name="ai_too_many">Arka ya está con otros textos. Espera un poco y vuelve a intentarlo.</string>
+    <string name="ai_unfinished">Arka no pudo terminar el texto. Vuelve a intentarlo, o prueba con un texto más corto u otro modelo.</string>
+    <string name="ai_open">Abrir Arka</string>
+    <string name="ai_rules">Reglas de Arka</string>
     <string name="ai_unavailable">No se pudo hablar con Arka. Instálalo o ábrelo una vez e inténtalo de nuevo.</string>
     <string name="ai_permission">Arka no reconoce a Notas (firma distinta). Instala ambas desde la Tienda.</string>
     <string name="ai_timeout">Arka tardó demasiado. Inténtalo de nuevo.</string>
